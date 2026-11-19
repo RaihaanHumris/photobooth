@@ -500,6 +500,105 @@ export function StickerArt({ sticker }) {
         </svg>
       );
 
+    case 'penco-clip':
+      return (
+        <svg width={size} height={size * 0.72} viewBox="0 0 100 72" fill="none" className="drop-shadow-md">
+          <path
+            d="M36 8C36 4.7 38.7 2 42 2H58C61.3 2 64 4.7 64 8V34L88 38C92.4 38.7 96 42.5 96 47V64C96 66.2 94.2 68 92 68H8C5.8 68 4 66.2 4 64V47C4 42.5 7.6 38.7 12 38L36 34V8Z"
+            fill="#5C3A28"
+            stroke="#2B1A10"
+            strokeWidth="2.5"
+          />
+          <circle cx="50" cy="12" r="4" fill="#2B1A10" stroke="#A8896C" strokeWidth="1.5" />
+          <rect x="12" y="44" width="76" height="18" rx="3" fill="#4A2C1D" stroke="#D6C5B3" strokeWidth="1.2" strokeOpacity="0.6" />
+          <polygon points="50,46 62,53 50,60 38,53" fill="none" stroke="#F5EBE0" strokeWidth="1.5" />
+          <text x="50" y="55.5" textAnchor="middle" fill="#F5EBE0" fontSize="6.5" fontWeight="800" fontFamily="IBM Plex Mono, monospace">
+            CLAMPY
+          </text>
+        </svg>
+      );
+
+    case 'dried-orange':
+      return (
+        <svg width={size} height={size * 0.82} viewBox="0 0 84 68" fill="none" className="drop-shadow-sm">
+          {/* Back orange slice */}
+          <circle cx="52" cy="30" r="24" fill="#F5EBE0" stroke="#9A3412" strokeWidth="2.5" />
+          <circle cx="52" cy="30" r="20" fill="#EA580C" />
+          <path d="M52 10V50M32 30H72M38 16L66 44M66 16L38 44" stroke="#FDE68A" strokeWidth="1.8" />
+          {/* Front orange slice */}
+          <circle cx="30" cy="38" r="24" fill="#FEF3C7" stroke="#7C2D12" strokeWidth="2.5" />
+          <circle cx="30" cy="38" r="20" fill="#C2410C" />
+          <path d="M30 18V58M10 38H50M16 24L44 52M44 24L16 52" stroke="#FEF3C7" strokeWidth="2" />
+          <circle cx="30" cy="38" r="3.5" fill="#FEF3C7" />
+        </svg>
+      );
+
+    case 'heart-apple':
+      return (
+        <svg width={size} height={size} viewBox="0 0 68 68" fill="none" className="drop-shadow-sm">
+          <path d="M34 14C34 9 37 5 41 4" stroke="#4A2C1D" strokeWidth="3" strokeLinecap="round" />
+          <path
+            d="M34 17C26 12 12 15 10 29C8 43 18 58 28 60C31 60.5 33 59 34 59C35 59 37 60.5 40 60C50 58 60 43 58 29C56 15 42 12 34 17Z"
+            fill="#881337"
+            stroke="#3B0714"
+            strokeWidth="2.4"
+          />
+          {/* Carved cream apple flesh heart */}
+          <path
+            d="M34 49C34 49 21 40 21 31C21 26.5 24.5 23.5 28.5 23.5C31 23.5 33 25 34 27C35 25 37 23.5 39.5 23.5C43.5 23.5 47 26.5 47 31C47 40 34 49 34 49Z"
+            fill="#FEF3C7"
+            stroke="#D97706"
+            strokeWidth="1.6"
+          />
+        </svg>
+      );
+
+    case 'love-envelope':
+      return (
+        <svg width={size} height={size * 0.72} viewBox="0 0 84 60" fill="none" className="drop-shadow-sm">
+          <rect x="4" y="6" width="76" height="48" rx="4" fill="#F5EBE0" stroke="#785E49" strokeWidth="2.2" />
+          <path d="M5 8L42 34L79 8" stroke="#A89078" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M5 52L30 30M79 52L54 30" stroke="#C5B4A0" strokeWidth="1.6" />
+          <path
+            d="M42 40C42 40 32 33 32 27C32 24 34.5 22 37.5 22C39.5 22 41 23.2 42 24.8C43 23.2 44.5 22 46.5 22C49.5 22 52 24 52 27C52 33 42 40 42 40Z"
+            fill="#C2410C"
+            stroke="#7C2D12"
+            strokeWidth="1.5"
+          />
+        </svg>
+      );
+
+    case 'ticket-anywhere':
+      return (
+        <svg width={size} height={size * 0.56} viewBox="0 0 96 54" fill="none" className="drop-shadow-sm">
+          <rect x="3" y="4" width="90" height="46" rx="3" fill="#D6C7B2" stroke="#4A3B2C" strokeWidth="2.2" />
+          <rect x="8" y="9" width="80" height="36" stroke="#4A3B2C" strokeWidth="1.2" />
+          <line x1="72" y1="9" x2="72" y2="45" stroke="#4A3B2C" strokeWidth="1.2" strokeDasharray="3 2" />
+          <text x="40" y="25" textAnchor="middle" fill="#2B1A10" fontSize="9.5" fontWeight="700" fontFamily="Fraunces, Georgia, serif">
+            Ticket To
+          </text>
+          <text x="40" y="36" textAnchor="middle" fill="#2B1A10" fontSize="9.5" fontWeight="700" fontFamily="Fraunces, Georgia, serif">
+            Anywhere
+          </text>
+          <text x="80" y="29" textAnchor="middle" fill="#2B1A10" fontSize="6.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace" transform="rotate(90 80 27)">
+            146017
+          </text>
+        </svg>
+      );
+
+    case 'vintage-button':
+      return (
+        <svg width={size} height={size} viewBox="0 0 64 64" fill="none" className="drop-shadow-sm">
+          <circle cx="32" cy="32" r="25" fill="#4A3728" stroke="#23170F" strokeWidth="2.5" />
+          <circle cx="32" cy="32" r="19" fill="#3B2A1E" stroke="#785E49" strokeWidth="1.5" strokeDasharray="3 3" />
+          <circle cx="26" cy="26" r="2.8" fill="#1C130C" />
+          <circle cx="38" cy="26" r="2.8" fill="#1C130C" />
+          <circle cx="26" cy="38" r="2.8" fill="#1C130C" />
+          <circle cx="38" cy="38" r="2.8" fill="#1C130C" />
+          <path d="M26 26L38 38M38 26L26 38" stroke="#D6C7B2" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      );
+
     default:
       return null;
   }

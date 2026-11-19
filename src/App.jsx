@@ -456,6 +456,16 @@ export default function App() {
                           ♡ vintage
                         </span>
                       )}
+                      {frame.decorType === 'autumn-scrapbook' && (
+                        <span className="pointer-events-none absolute bottom-1.5 inset-x-2 bg-[#f5ebe0] text-[#2b1a10] px-1 py-0.5 rounded-2xs text-[7px] font-serif italic font-semibold truncate">
+                          She&apos;s from heaven
+                        </span>
+                      )}
+                      {frame.decorType === 'tweed-postcard' && (
+                        <span className="pointer-events-none absolute bottom-1.5 right-1.5 bg-[#d6c7b2] text-[#2b1a10] px-1 rounded-2xs text-[7px] font-mono font-bold">
+                          POSTCARD
+                        </span>
+                      )}
                       {frame.decorType === 'receipt' && (
                         <span className="pointer-events-none absolute bottom-1.5 right-2 text-[8px] font-mono text-zinc-700">
                           PAID · #04

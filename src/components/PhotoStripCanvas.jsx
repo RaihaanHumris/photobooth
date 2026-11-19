@@ -64,6 +64,188 @@ function FrameDecorations({ decorType }) {
     );
   }
 
+  if (decorType === 'autumn-scrapbook') {
+    return (
+      <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+        {/* Houndstooth Inner Border Frame Strip */}
+        <div className="absolute inset-x-2.5 top-3 bottom-12 border-[6px] border-[#e6dccd]/85 rounded-sm opacity-90" />
+
+        {/* Top-Center Brown Penco Clampy Bulldog Clip */}
+        <svg className="absolute -top-1 left-1/2 -translate-x-1/2 w-18 h-12 drop-shadow-md" viewBox="0 0 100 72" fill="none">
+          <path
+            d="M36 8C36 4.7 38.7 2 42 2H58C61.3 2 64 4.7 64 8V34L88 38C92.4 38.7 96 42.5 96 47V64C96 66.2 94.2 68 92 68H8C5.8 68 4 66.2 4 64V47C4 42.5 7.6 38.7 12 38L36 34V8Z"
+            fill="#5C3A28"
+            stroke="#2B1A10"
+            strokeWidth="2.5"
+          />
+          <circle cx="50" cy="12" r="3.8" fill="#2B1A10" stroke="#A8896C" strokeWidth="1.4" />
+          <rect x="12" y="44" width="76" height="17" rx="3" fill="#4A2C1D" stroke="#D6C5B3" strokeWidth="1" strokeOpacity="0.6" />
+          <polygon points="50,46 61,52.5 50,59 39,52.5" fill="none" stroke="#F5EBE0" strokeWidth="1.3" />
+          <text x="50" y="55" textAnchor="middle" fill="#F5EBE0" fontSize="6" fontWeight="800" fontFamily="IBM Plex Mono, monospace">
+            CLAMPY
+          </text>
+        </svg>
+
+        {/* Top-Left Vertical Vintage POST CARD Backing + Dried Orange Slices */}
+        <div className="absolute top-3 left-0.5 w-7 h-28 bg-[#f5ebe0] border border-[#a89078] shadow-xs flex flex-col items-center justify-between py-1.5">
+          <div className="w-4 h-5 border border-[#b91c1c]/70 text-[5px] text-[#991b1b] flex items-center justify-center font-mono">
+            1¢
+          </div>
+          <span className="text-[7px] font-mono font-bold tracking-widest text-[#991b1b] [writing-mode:vertical-rl] rotate-180">
+            POST CARD
+          </span>
+        </div>
+        <svg className="absolute top-6 left-2 w-12 h-10 drop-shadow-sm" viewBox="0 0 84 68" fill="none">
+          <circle cx="52" cy="28" r="21" fill="#F5EBE0" stroke="#9A3412" strokeWidth="2.2" />
+          <circle cx="52" cy="28" r="17" fill="#EA580C" />
+          <path d="M52 11V45M35 28H69M40 16L64 40M64 16L40 40" stroke="#FDE68A" strokeWidth="1.5" />
+          <circle cx="28" cy="36" r="21" fill="#FEF3C7" stroke="#7C2D12" strokeWidth="2.2" />
+          <circle cx="28" cy="36" r="17" fill="#C2410C" />
+          <path d="M28 19V53M11 36H45M16 24L40 48M40 24L16 48" stroke="#FEF3C7" strokeWidth="1.6" />
+        </svg>
+
+        {/* Top-Right Tilted Cream Love Letter with Orange-Red Heart Seal */}
+        <svg className="absolute top-6 right-1 w-14 h-10 rotate-18 drop-shadow-md" viewBox="0 0 84 60" fill="none">
+          <rect x="4" y="6" width="76" height="48" rx="4" fill="#F5EBE0" stroke="#785E49" strokeWidth="2.2" />
+          <path d="M5 8L42 34L79 8" stroke="#A89078" strokeWidth="2" />
+          <path
+            d="M42 39C42 39 33 33 33 27.5C33 24.8 35.2 23 37.8 23C39.6 23 41 24 42 25.5C43 24 44.4 23 46.2 23C48.8 23 51 24.8 51 27.5C51 33 42 39 42 39Z"
+            fill="#C2410C"
+          />
+        </svg>
+
+        {/* Upper-Left Two Origami Kraft Paper Stars */}
+        <svg className="absolute top-[25%] left-1 w-10 h-10 -rotate-12 drop-shadow-sm" viewBox="0 0 64 64" fill="none">
+          <polygon
+            points="32,4 40,22 60,24 45,38 49,58 32,48 15,58 19,38 4,24 24,22"
+            fill="#D4B483"
+            stroke="#785E49"
+            strokeWidth="2"
+          />
+          <path d="M32 4L32 48M4 24L45 38M60 24L19 38" stroke="#A68A64" strokeWidth="1" />
+        </svg>
+        <svg className="absolute top-[33%] left-2 w-10 h-10 rotate-12 drop-shadow-sm" viewBox="0 0 64 64" fill="none">
+          <polygon
+            points="32,4 40,22 60,24 45,38 49,58 32,48 15,58 19,38 4,24 24,22"
+            fill="#C8A97E"
+            stroke="#785E49"
+            strokeWidth="2"
+          />
+          <path d="M32 4L32 48M4 24L45 38" stroke="#9C7A54" strokeWidth="1" />
+        </svg>
+
+        {/* Right Margin Vertical Newspaper Strip + Dark 4-Hole Vintage Button */}
+        <div className="absolute top-[32%] right-0.5 w-5 h-44 bg-[#f5ebe0] border-l border-[#a89078] px-0.5 py-1 overflow-hidden opacity-90 flex flex-col gap-1">
+          {Array.from({ length: 18 }, (_, i) => (
+            <span key={i} className="block h-[2px] w-full bg-[#57534e]/55" />
+          ))}
+        </div>
+        <svg className="absolute top-[35%] right-1 w-10 h-10 drop-shadow-md" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="24" fill="#3B2A1E" stroke="#1C130C" strokeWidth="2.5" />
+          <circle cx="32" cy="32" r="18" fill="#4A3728" stroke="#9C826B" strokeWidth="1.3" strokeDasharray="3 2" />
+          <circle cx="26" cy="26" r="2.5" fill="#1C130C" />
+          <circle cx="38" cy="26" r="2.5" fill="#1C130C" />
+          <circle cx="26" cy="38" r="2.5" fill="#1C130C" />
+          <circle cx="38" cy="38" r="2.5" fill="#1C130C" />
+          <path d="M26 26L38 38M38 26L26 38" stroke="#D6C7B2" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+
+        {/* Lower-Left Tilted Stub: "Ticket To Anywhere 146017" */}
+        <div className="absolute top-[59%] left-0.5 bg-[#d6c7b2] text-[#2b1a10] px-2 py-1 rounded-xs border border-[#4a3b2c] shadow-sm rotate-12 flex items-center gap-1.5">
+          <div className="flex flex-col leading-none font-serif font-bold text-[8px]">
+            <span>Ticket To</span>
+            <span>Anywhere</span>
+          </div>
+          <span className="border-l border-dashed border-[#4a3b2c] pl-1 text-[6px] font-mono font-bold [writing-mode:vertical-rl]">
+            146017
+          </span>
+        </div>
+
+        {/* Lower-Right Pressed Dried Pansy Flower */}
+        <svg className="absolute top-[56%] right-0.5 w-11 h-11 drop-shadow-sm" viewBox="0 0 64 64" fill="none">
+          {[0, 60, 120, 180, 240, 300].map((deg) => (
+            <ellipse
+              key={deg}
+              cx="32"
+              cy="17"
+              rx="9"
+              ry="13"
+              fill="#786452"
+              fillOpacity="0.88"
+              stroke="#3F2E21"
+              strokeWidth="1.5"
+              transform={`rotate(${deg} 32 32)`}
+            />
+          ))}
+          <circle cx="32" cy="32" r="6" fill="#D97706" stroke="#3F2E21" strokeWidth="1.5" />
+        </svg>
+
+        {/* Bottom-Left Tartan Ribbon Bow */}
+        <svg className="absolute bottom-7 left-1.5 w-14 h-11 drop-shadow-sm" viewBox="0 0 84 64" fill="none">
+          <path d="M32 30L8 16L4 32L28 36Z" fill="#5C4938" stroke="#F5EBE0" strokeWidth="1.5" />
+          <path d="M36 30L60 16L64 32L40 36Z" fill="#5C4938" stroke="#F5EBE0" strokeWidth="1.5" />
+          <path d="M31 35L16 58L26 56L34 38Z" fill="#4A3728" stroke="#F5EBE0" strokeWidth="1.5" />
+          <path d="M37 35L52 58L42 56L34 38Z" fill="#4A3728" stroke="#F5EBE0" strokeWidth="1.5" />
+          <path d="M36 33L80 31V37L36 38Z" fill="#5C4938" stroke="#F5EBE0" strokeWidth="1.3" />
+          <rect x="29" y="27" width="10" height="10" rx="2" fill="#3B2A1E" stroke="#F5EBE0" strokeWidth="1.5" />
+        </svg>
+
+        {/* Bottom-Center Newspaper Strip + "She's from heaven" Cutout */}
+        <div className="absolute bottom-8 left-12 right-10 bg-[#f5ebe0] border border-[#a89078] px-2 py-1 shadow-xs flex items-center justify-center">
+          <span className="bg-white px-2 py-0.5 border border-[#d6cfc4] font-serif italic text-[9px] text-[#2b1a10] font-semibold shadow-2xs">
+            She&apos;s from heaven
+          </span>
+        </div>
+
+        {/* Bottom-Right Red Apple with Carved Heart */}
+        <svg className="absolute bottom-6 right-1 w-12 h-12 drop-shadow-md" viewBox="0 0 68 68" fill="none">
+          <path d="M34 14C34 9 37 5 41 4" stroke="#F5EBE0" strokeWidth="2.5" strokeLinecap="round" />
+          <path
+            d="M34 17C26 12 12 15 10 29C8 43 18 58 28 60C31 60.5 33 59 34 59C35 59 37 60.5 40 60C50 58 60 43 58 29C56 15 42 12 34 17Z"
+            fill="#881337"
+            stroke="#3B0714"
+            strokeWidth="2.2"
+          />
+          <path
+            d="M34 49C34 49 21 40 21 31C21 26.5 24.5 23.5 28.5 23.5C31 23.5 33 25 34 27C35 25 37 23.5 39.5 23.5C43.5 23.5 47 26.5 47 31C47 40 34 49 34 49Z"
+            fill="#FEF3C7"
+            stroke="#D97706"
+            strokeWidth="1.5"
+          />
+        </svg>
+
+        {/* Hand-drawn Cream Star Doodles on Bottom Dark Brown Footer */}
+        <span className="absolute bottom-1.5 left-4 text-[10px] text-[#fde68a]/85">☆</span>
+        <span className="absolute bottom-2 left-16 text-[9px] text-[#fde68a]/75">☆</span>
+        <span className="absolute bottom-1.5 right-16 text-[9px] text-[#fde68a]/75">☆</span>
+        <span className="absolute bottom-2 right-5 text-[10px] text-[#fde68a]/85">☆</span>
+      </div>
+    );
+  }
+
+  if (decorType === 'tweed-postcard') {
+    return (
+      <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+        {/* Top-left dried orange */}
+        <svg className="absolute top-2 left-2 w-10 h-8 drop-shadow-xs" viewBox="0 0 84 68" fill="none">
+          <circle cx="34" cy="34" r="22" fill="#FEF3C7" stroke="#7C2D12" strokeWidth="2.2" />
+          <circle cx="34" cy="34" r="18" fill="#C2410C" />
+          <path d="M34 16V52M16 34H52M21 21L47 47M47 21L21 47" stroke="#FEF3C7" strokeWidth="1.8" />
+        </svg>
+        {/* Top-right wax-sealed letter */}
+        <svg className="absolute top-2.5 right-2 w-11 h-8 rotate-12 drop-shadow-xs" viewBox="0 0 84 60" fill="none">
+          <rect x="4" y="6" width="76" height="48" rx="4" fill="#F5EBE0" stroke="#785E49" strokeWidth="2.2" />
+          <path d="M5 8L42 34L79 8" stroke="#A89078" strokeWidth="2" />
+          <circle cx="42" cy="31" r="6" fill="#C2410C" />
+        </svg>
+        {/* Bottom-left Ticket To Anywhere */}
+        <div className="absolute bottom-6 left-2 bg-[#d6c7b2] text-[#2b1a10] px-2 py-0.5 rounded-xs border border-[#4a3b2c] -rotate-3 font-serif font-bold text-[8px] shadow-2xs">
+          Ticket To Anywhere · 146017
+        </div>
+      </div>
+    );
+  }
+
   if (decorType === 'spidey') {
     return (
       <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
@@ -570,7 +752,12 @@ export function PhotoStripCanvas({
     year: 'numeric',
   });
 
-  const hasExtraBottomPad = frame.decorType === 'receipt' || frame.decorType === 'concert-vip' || frame.decorType === 'cinema' || frame.decorType === 'digicam';
+  const hasExtraBottomPad =
+    frame.decorType === 'receipt' ||
+    frame.decorType === 'concert-vip' ||
+    frame.decorType === 'cinema' ||
+    frame.decorType === 'digicam' ||
+    frame.decorType === 'autumn-scrapbook';
 
   const stripBody = (
     <div
@@ -578,7 +765,7 @@ export function PhotoStripCanvas({
         frame.hasInnerPlate
           ? 'bg-white/95 p-3 rounded-lg border border-zinc-900/15'
           : ''
-      }`}
+      } ${frame.decorType === 'autumn-scrapbook' ? 'pt-6 px-1.5' : ''}`}
     >
       {/* Header Title */}
       <div

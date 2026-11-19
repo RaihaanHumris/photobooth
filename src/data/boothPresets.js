@@ -193,6 +193,19 @@ export const FRAME_THEMES = [
 
   // ROMANCE
   {
+    id: 'autumn-scrapbook',
+    name: 'From Heaven',
+    category: 'Romance',
+    swatch: '#4a2e1b',
+    containerClass: 'border-[#2b1a10] text-[#f5ebe0]',
+    slotBgClass: 'bg-[#2a1a11] border-[#e6dccd]/60',
+    subTextClass: 'text-[#e6dccd]',
+    fontStyle: 'serif',
+    patternClass: 'frame-pattern-tartan',
+    decorType: 'autumn-scrapbook',
+    isDark: true,
+  },
+  {
     id: 'story-of-love',
     name: 'Story Of Love',
     category: 'Romance',
@@ -483,6 +496,20 @@ export const FRAME_THEMES = [
     isDark: true,
   },
   {
+    id: 'tweed-postcard',
+    name: 'Tweed Postcard',
+    category: 'Retro & Film',
+    swatch: '#6e473b',
+    containerClass: 'border-[#3d2516] text-[#2b1a10]',
+    slotBgClass: 'bg-[#fdfaf5] border-[#4a2c1d]',
+    subTextClass: 'text-[#4a2c1d]',
+    fontStyle: 'serif',
+    patternClass: 'frame-pattern-houndstooth',
+    decorType: 'tweed-postcard',
+    hasInnerPlate: true,
+    isDark: false,
+  },
+  {
     id: 'cinema-ticket',
     name: 'Tiket Bioskop',
     category: 'Retro & Film',
@@ -623,6 +650,12 @@ export const STICKER_PACKS = [
   { id: 'vintage-stamp', name: 'Perangko Love', category: 'Scrapbook', type: 'svg', defaultSize: 58 },
   { id: 'antique-clock', name: 'Jam Vintage', category: 'Scrapbook', type: 'svg', defaultSize: 58 },
   { id: 'barcode-mini', name: 'Barcode', category: 'Scrapbook', type: 'svg', defaultSize: 72 },
+  { id: 'penco-clip', name: 'Klip Penco', category: 'Scrapbook', type: 'svg', defaultSize: 68 },
+  { id: 'dried-orange', name: 'Jeruk Kering', category: 'Scrapbook', type: 'svg', defaultSize: 58 },
+  { id: 'heart-apple', name: 'Apel Hati', category: 'Scrapbook', type: 'svg', defaultSize: 56 },
+  { id: 'love-envelope', name: 'Surat Segel', category: 'Scrapbook', type: 'svg', defaultSize: 62 },
+  { id: 'ticket-anywhere', name: 'Tiket Anywhere', category: 'Scrapbook', type: 'svg', defaultSize: 72 },
+  { id: 'vintage-button', name: 'Kancing Kayu', category: 'Scrapbook', type: 'svg', defaultSize: 50 },
 
   // CUTE & ROMANCE
   { id: 'ribbon-pink', name: 'Pita Coquette', category: 'Cute', type: 'svg', defaultSize: 58 },

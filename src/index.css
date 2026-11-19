@@ -123,6 +123,43 @@ body {
   background-size: 18px 18px;
 }
 
+.frame-pattern-tartan {
+  background-color: #5c4938;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(42, 26, 16, 0.45) 0px,
+      rgba(42, 26, 16, 0.45) 10px,
+      transparent 10px,
+      transparent 24px,
+      rgba(153, 59, 43, 0.28) 24px,
+      rgba(153, 59, 43, 0.28) 28px,
+      transparent 28px,
+      transparent 44px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(42, 26, 16, 0.45) 0px,
+      rgba(42, 26, 16, 0.45) 10px,
+      transparent 10px,
+      transparent 24px,
+      rgba(231, 216, 195, 0.2) 24px,
+      rgba(231, 216, 195, 0.2) 27px,
+      transparent 27px,
+      transparent 44px
+    );
+}
+
+.frame-pattern-houndstooth {
+  background-color: #e6dccd;
+  background-image:
+    linear-gradient(45deg, #4a2c1d 25%, transparent 25%, transparent 75%, #4a2c1d 75%, #4a2c1d),
+    linear-gradient(45deg, #4a2c1d 25%, transparent 25%, transparent 75%, #4a2c1d 75%, #4a2c1d),
+    linear-gradient(-45deg, rgba(74, 44, 29, 0.35) 25%, transparent 25%, transparent 75%, rgba(74, 44, 29, 0.35) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px, 4px 4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-camera-flash {
     animation: none;
