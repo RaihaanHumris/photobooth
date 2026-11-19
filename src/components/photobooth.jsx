@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Webcam from 'react-webcam';
 import { toPng } from 'html-to-image';
 import confetti from 'canvas-confetti';
@@ -25,6 +25,9 @@ const FILTERS = [
   { id: 'film', name: 'Film Grain', class: 'contrast-120 saturate-90 brightness-95' },
 ];
 
+const generatePeerId = (customUsername) =>
+  `snappop-${customUsername.toLowerCase().replace(/\s+/g, '-')}-${Math.floor(1000 + Math.random() * 9000)}`;
+
 export default function App() {
   const [currentPage, setCurrentPage] = useState('beranda');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -43,7 +46,7 @@ export default function App() {
   const [selectedFilter, setSelectedFilter] = useState(FILTERS[0]);
   const [timerDelay, setTimerDelay] = useState(3);
   const [isCapturing, setIsCapturing] = useState(false);
-  const [isCameraMirrored, setIsCameraMirrored] = useState(false);
+  const [isCameraMirrored] = useState(false);
 
   // Multi-Device Room States
   const [username, setUsername] = useState('');
@@ -57,7 +60,7 @@ export default function App() {
   const initPeer = (customUsername) => {
     if (!customUsername.trim()) return alert('Masukkan username Anda terlebih dahulu!');
     
-    const generatedId = `snappop-${customUsername.toLowerCase().replace(/\s+/g, '-')}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const generatedId = generatePeerId(customUsername);
     const peer = new Peer(generatedId);
 
     peer.on('open', (id) => {

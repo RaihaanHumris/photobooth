@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnapPop Studio - Cute Photobooth</title>
+  <title>SnapPop Studio — Bilik Foto &amp; Strip Digital</title>
+  <meta name="description" content="Foto strip ala self-studio langsung dari browser. Pilih format grid, hias dengan stiker, atau foto bareng teman dari perangkat berbeda." />
 
-  <!-- Google Fonts & Icons -->
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <!-- Google Fonts: Fraunces (Editorial Display), Plus Jakarta Sans (UI & Body), IBM Plex Mono (Timestamps) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous" />
 
   <!-- Tailwind CDN & Custom Config -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -16,42 +18,25 @@
       theme: {
         extend: {
           colors: {
-            "primary": "#6d5d17",
-            "primary-container": "#ffe893",
-            "on-primary-container": "#786720",
-            "secondary": "#1b6968",
-            "secondary-container": "#a5ecea",
-            "on-secondary-container": "#216d6c",
-            "secondary-fixed": "#a8efed",
-            "tertiary": "#42682c",
-            "tertiary-container": "#c8f6aa",
-            "background": "#faf8ff",
-            "surface": "#faf8ff",
-            "surface-container": "#ebedff",
-            "surface-container-high": "#e4e7fe",
-            "surface-container-highest": "#dee1f8",
-            "surface-container-lowest": "#ffffff",
-            "on-surface": "#171b2b",
-            "on-surface-variant": "#4b4739",
-            "inverse-surface": "#2c3041",
-            "error": "#ba1a1a",
+            "studio-bg": "#faf9f6",
+            "studio-surface": "#ffffff",
+            "studio-subtle": "#f1efe9",
+            "studio-ink": "#18181b",
+            "studio-muted": "#52525b",
+            "studio-accent": "#ffe169",
+            "studio-coral": "#e11d48",
           },
           fontFamily: {
-            sans: ['Outfit', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Fraunces"', 'Georgia', 'serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
           }
         }
       }
     }
   </script>
-
-  <style>
-    body { background-color: #faf8ff; font-family: 'Outfit', sans-serif; }
-    .sticker-shadow { box-shadow: 4px 4px 0px 0px #2c3041; }
-    .sticker-shadow-sm { box-shadow: 2px 2px 0px 0px #2c3041; }
-    .active-sticker-shadow:active { box-shadow: 0px 0px 0px 0px #2c3041; transform: translate(2px, 2px); }
-  </style>
 </head>
-<body>
+<body class="bg-[#faf9f6] text-[#18181b] antialiased selection:bg-[#ffe169] selection:text-[#18181b]">
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
