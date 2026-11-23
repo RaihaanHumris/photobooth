@@ -531,6 +531,10 @@ export function PhotoStripCanvas({
   frame,
   filter,
   photos,
+  liveClips,
+  isLivePreviewPlaying,
+  livePreviewFrame,
+  exportMode = 'normal',
   stickers,
   selectedStickerId,
   onSelectSticker,
@@ -558,6 +562,7 @@ export function PhotoStripCanvas({
 
   const radiusClass = photoRadius === 'rounded' ? 'rounded-lg' : 'rounded-none';
   const gapClass = photoGap === 'tight' ? 'gap-1.5' : 'gap-2.5';
+  const isOverlayExport = exportMode === 'overlay';
 
   // Compute display slots based on solo vs dual mode
   const totalSlots = layout.slots;
@@ -572,6 +577,17 @@ export function PhotoStripCanvas({
       return photos.mine[row] || null;
     }
     return photos.mine[idx] || null;
+  });
+
+  const resolvedClips = Array.from({ length: totalSlots }, (_, idx) => {
+    if (!liveClips) return null;
+    if (isDualMode && layout.supportsDual) {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const useFriend = swapLayout ? col === 0 : col === 1;
+      return useFriend ? liveClips.friend?.[row] || null : liveClips.mine?.[row] || null;
+    }
+    return liveClips.mine?.[idx] || null;
   });
 
   const handleStickerPointerDown = (e, sticker) => {
@@ -607,10 +623,18 @@ export function PhotoStripCanvas({
   };
 
   const renderSlot = (slotIndex, extraClass = '') => {
-    const imgSrc = resolvedPhotos[slotIndex];
+    const staticSrc = resolvedPhotos[slotIndex];
+    const clip = resolvedClips[slotIndex];
+    const activeLiveSrc =
+      !isExporting && isLivePreviewPlaying && Array.isArray(clip) && clip.length > 0
+        ? clip[livePreviewFrame % clip.length]
+        : null;
+    const imgSrc = activeLiveSrc || staticSrc;
+
     return (
       <div
         key={slotIndex}
+        data-slot-index={slotIndex}
         className={`relative overflow-hidden border ${frame.slotBgClass} ${radiusClass} ${layout.slotAspectClass} ${extraClass} group`}
       >
         {imgSrc ? (
@@ -623,7 +647,8 @@ export function PhotoStripCanvas({
             />
             <FilterOverlay filter={filter} />
             {!isExporting && (
-              <div className="absolute inset-0 z-10 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5">
+              <div className="absolute inset-0 z-10 flex items-end justify-end p-1.5 sm:items-center sm:justify-center sm:p-0 sm:bg-black/45 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                <div className="flex items-center gap-1 bg-black/55 backdrop-blur-xs p-1 rounded-lg sm:bg-transparent sm:backdrop-blur-none sm:p-0 sm:gap-1.5">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -663,6 +688,7 @@ export function PhotoStripCanvas({
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
+                </div>
               </div>
             )}
           </>
@@ -818,12 +844,19 @@ export function PhotoStripCanvas({
     <div
       ref={stripRef}
       onClick={() => onSelectSticker(null)}
-      className={`relative select-none border-2 rounded-xl shadow-md transition-colors duration-200 overflow-hidden ${layout.stripWidthClass} ${frame.containerClass} ${frame.patternClass} ${
+      style={
+        isOverlayExport
+          ? { background: 'transparent', borderColor: 'transparent', boxShadow: 'none' }
+          : undefined
+      }
+      className={`relative select-none border-2 rounded-xl transition-colors duration-200 overflow-hidden ${layout.stripWidthClass} ${
+        isOverlayExport ? '' : `shadow-md ${frame.containerClass} ${frame.patternClass}`
+      } ${
         frame.isFilmStrip ? 'px-6 py-4' : frame.decorType === 'cozy-cafe' ? 'pl-6 pr-4 py-4' : 'p-4'
       }`}
     >
       {/* Film 35mm Sprocket Holes */}
-      {frame.isFilmStrip && (
+      {frame.isFilmStrip && !isOverlayExport && (
         <>
           <div className="pointer-events-none absolute inset-y-2 left-1.5 w-2.5 flex flex-col justify-between py-1">
             {Array.from({ length: 14 }, (_, i) => (
@@ -838,7 +871,9 @@ export function PhotoStripCanvas({
         </>
       )}
 
-      {stripBody}
+      <div className={isOverlayExport ? 'opacity-0 pointer-events-none' : ''}>
+        {stripBody}
+      </div>
 
       {/* Layered Scrapbook / Collage Frame Overlays (z-20 so they overlap borders authentically) */}
       <FrameDecorations decorType={frame.decorType} />

@@ -8,13 +8,21 @@ import {
   Copy,
   Check,
   Download,
+  Film,
   FlipHorizontal2,
   ImagePlus,
   Layers,
+  Lightbulb,
+  Play,
+  Printer,
   RefreshCw,
   RotateCw,
   Save,
+  Share2,
+  Shuffle,
   Sparkles,
+  Square,
+  SwitchCamera,
   Trash2,
   Type,
   Users,
@@ -32,12 +40,19 @@ import {
   FILTERS,
   STICKER_CATEGORIES,
   STICKER_PACKS,
+  POSE_PROMPT_DECKS,
 } from '../data/boothPresets';
 import { GridLayoutPreview } from './GridLayoutPreview';
 import { StickerArt } from './StickerArt';
 import { PhotoStripCanvas } from './PhotoStripCanvas';
 import { FilterOverlay } from './FilterOverlay';
 import { playCountdownBeep, playShutterSound } from '../utils/sound';
+import {
+  build4RPrintSheetDataUrl,
+  buildAnimatedStripGifBlob,
+  dataUrlToBlob,
+  shareOrCopyImage,
+} from '../utils/exportMedia';
 
 const generatePeerId = (customUsername) =>
   `snappop-${customUsername.toLowerCase().replace(/\s+/g, '-')}-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -58,25 +73,37 @@ export function StudioBooth({
   const stripRef = useRef(null);
   const timerRef = useRef(null);
   const nextShotTimeoutRef = useRef(null);
+  const clipIntervalRef = useRef(null);
+  const clipBufferRef = useRef([]);
+  const clipCanvasRef = useRef(null);
+  const myPhotosRef = useRef([]);
+  const isMirroredRef = useRef(true);
 
   // Studio Mode
   const [studioMode, setStudioMode] = useState('solo'); // 'solo' | 'dual'
   const [captureMode, setCaptureMode] = useState('auto'); // 'auto' | 'manual'
   const [inspectorTab, setInspectorTab] = useState('frame'); // 'frame' | 'sticker' | 'text'
+  const [mobileTab, setMobileTab] = useState('camera'); // 'camera' | 'edit'
 
   // Camera & Media States
   const [cameraError, setCameraError] = useState(false);
+  const [facingMode, setFacingMode] = useState('user'); // 'user' | 'environment'
   const [isCameraMirrored, setIsCameraMirrored] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [showPosePrompts, setShowPosePrompts] = useState(true);
+  const [poseDeckIndex, setPoseDeckIndex] = useState(0);
   const [timerDelay, setTimerDelay] = useState(3);
   const [countdown, setCountdown] = useState(null);
   const [showFlash, setShowFlash] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
   const [targetSlotIndex, setTargetSlotIndex] = useState(null);
 
-  // Photos
+  // Photos & Live Clips
   const [myPhotos, setMyPhotos] = useState([]);
   const [friendPhotos, setFriendPhotos] = useState([]);
+  const [myLiveClips, setMyLiveClips] = useState([]);
+  const [isLivePreviewPlaying, setIsLivePreviewPlaying] = useState(false);
+  const [livePreviewFrame, setLivePreviewFrame] = useState(0);
 
   // Strip Customization
   const [selectedFilter, setSelectedFilter] = useState(FILTERS[0]);
@@ -99,6 +126,10 @@ export function StudioBooth({
 
   // Export & Save Feedback
   const [isExporting, setIsExporting] = useState(false);
+  const [exportMode, setExportMode] = useState('normal'); // 'normal' | 'strip' | 'overlay'
+  const [isExportingGif, setIsExportingGif] = useState(false);
+  const [isExporting4R, setIsExporting4R] = useState(false);
+  const [shareNotice, setShareNotice] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
 
@@ -111,13 +142,39 @@ export function StudioBooth({
   const [dataConn, setDataConn] = useState(null);
   const [peerStatus, setPeerStatus] = useState('');
 
+  useEffect(() => {
+    myPhotosRef.current = myPhotos;
+  }, [myPhotos]);
+
+  useEffect(() => {
+    isMirroredRef.current = isCameraMirrored;
+  }, [isCameraMirrored]);
+
+  const hasAnyLiveClip = myLiveClips.some((clip) => Array.isArray(clip) && clip.length > 0);
+
+  useEffect(() => {
+    if (!isLivePreviewPlaying || !hasAnyLiveClip) return undefined;
+    const id = setInterval(() => {
+      setLivePreviewFrame((prev) => prev + 1);
+    }, 140);
+    return () => clearInterval(id);
+  }, [isLivePreviewPlaying, hasAnyLiveClip]);
+
+  const stopClipBuffer = useCallback(() => {
+    if (clipIntervalRef.current) {
+      clearInterval(clipIntervalRef.current);
+      clipIntervalRef.current = null;
+    }
+  }, []);
+
   // Clean up timers on unmount
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
       if (nextShotTimeoutRef.current) clearTimeout(nextShotTimeoutRef.current);
+      stopClipBuffer();
     };
-  }, []);
+  }, [stopClipBuffer]);
 
   // Attach WebRTC remote stream
   useEffect(() => {
@@ -133,41 +190,104 @@ export function StudioBooth({
     setTimeout(() => setShowFlash(false), 420);
   }, [soundEnabled]);
 
+  const captureTinyFrame = useCallback(() => {
+    const video = webcamRef.current?.video;
+    if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+
+    if (!clipCanvasRef.current) {
+      clipCanvasRef.current = document.createElement('canvas');
+      clipCanvasRef.current.width = 480;
+      clipCanvasRef.current.height = 360;
+    }
+    const canvas = clipCanvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const vRatio = video.videoWidth / video.videoHeight;
+    const cRatio = canvas.width / canvas.height;
+    let sx = 0;
+    let sy = 0;
+    let sw = video.videoWidth;
+    let sh = video.videoHeight;
+
+    if (vRatio > cRatio) {
+      sw = video.videoHeight * cRatio;
+      sx = (video.videoWidth - sw) / 2;
+    } else {
+      sh = video.videoWidth / cRatio;
+      sy = (video.videoHeight - sh) / 2;
+    }
+
+    ctx.save();
+    if (isMirroredRef.current) {
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+
+    const frameUrl = canvas.toDataURL('image/jpeg', 0.72);
+    clipBufferRef.current.push(frameUrl);
+    if (clipBufferRef.current.length > 9) {
+      clipBufferRef.current.shift();
+    }
+  }, []);
+
+  const startClipBuffer = useCallback(() => {
+    stopClipBuffer();
+    clipBufferRef.current = [];
+    captureTinyFrame();
+    clipIntervalRef.current = setInterval(captureTinyFrame, 150);
+  }, [captureTinyFrame, stopClipBuffer]);
+
   // Capture 1 frame into either targetSlotIndex or next empty slot
   const executeCapture = useCallback(
     (explicitSlot = null) => {
+      stopClipBuffer();
       if (!webcamRef.current) return null;
       const imgSrc = webcamRef.current.getScreenshot();
       if (!imgSrc) return null;
 
       triggerShutterEffects();
 
-      setMyPhotos((prev) => {
-        const maxMine = studioMode === 'dual' && selectedLayout.supportsDual
+      const maxMine =
+        studioMode === 'dual' && selectedLayout.supportsDual
           ? Math.ceil(selectedLayout.slots / 2)
           : selectedLayout.slots;
-        const next = [...prev];
+      const next = [...myPhotosRef.current];
+      let placedIndex = -1;
 
-        if (explicitSlot !== null && explicitSlot < maxMine) {
-          next[explicitSlot] = imgSrc;
-          return next;
-        }
-
+      if (explicitSlot !== null && explicitSlot < maxMine) {
+        placedIndex = explicitSlot;
+      } else {
         const firstEmpty = next.findIndex((item) => !item);
         if (firstEmpty !== -1 && firstEmpty < maxMine) {
-          next[firstEmpty] = imgSrc;
+          placedIndex = firstEmpty;
         } else if (next.length < maxMine) {
-          next.push(imgSrc);
+          placedIndex = next.length;
         }
-        return next;
-      });
+      }
+
+      if (placedIndex !== -1) {
+        next[placedIndex] = imgSrc;
+        myPhotosRef.current = next;
+        setMyPhotos(next);
+
+        const buffered = [...clipBufferRef.current, imgSrc];
+        clipBufferRef.current = [];
+        setMyLiveClips((prev) => {
+          const nextClips = [...prev];
+          nextClips[placedIndex] = buffered;
+          return nextClips;
+        });
+      }
 
       if (dataConn) {
         dataConn.send({ type: 'PHOTO_SHOT', image: imgSrc });
       }
       return imgSrc;
     },
-    [dataConn, selectedLayout, studioMode, triggerShutterEffects]
+    [dataConn, selectedLayout, stopClipBuffer, studioMode, triggerShutterEffects]
   );
 
   // Single shot countdown
@@ -175,6 +295,7 @@ export function StudioBooth({
     (delay, explicitSlot = null) => {
       if (timerRef.current) clearInterval(timerRef.current);
       setIsCapturing(true);
+      startClipBuffer();
 
       let count = delay;
       setCountdown(count);
@@ -195,7 +316,7 @@ export function StudioBooth({
         }
       }, 1000);
     },
-    [executeCapture, soundEnabled]
+    [executeCapture, soundEnabled, startClipBuffer]
   );
 
   // Auto burst countdown across remaining slots
@@ -208,6 +329,7 @@ export function StudioBooth({
       let shotsTaken = 0;
 
       const startNextShot = () => {
+        startClipBuffer();
         let count = delay;
         setCountdown(count);
         if (soundEnabled) playCountdownBeep(count === 1);
@@ -235,7 +357,7 @@ export function StudioBooth({
 
       startNextShot();
     },
-    [executeCapture, soundEnabled]
+    [executeCapture, soundEnabled, startClipBuffer]
   );
 
   const maxSlotsForMe =
@@ -356,14 +478,25 @@ export function StudioBooth({
   const handleResetSession = () => {
     if (timerRef.current) clearInterval(timerRef.current);
     if (nextShotTimeoutRef.current) clearTimeout(nextShotTimeoutRef.current);
+    stopClipBuffer();
     setCountdown(null);
     setIsCapturing(false);
     setTargetSlotIndex(null);
     setMyPhotos([]);
+    myPhotosRef.current = [];
     setFriendPhotos([]);
+    setMyLiveClips([]);
+    setIsLivePreviewPlaying(false);
     if (dataConn) {
       dataConn.send({ type: 'RESET_PHOTOS' });
     }
+  };
+
+  const handleToggleFacingMode = () => {
+    const nextFacing = facingMode === 'user' ? 'environment' : 'user';
+    setFacingMode(nextFacing);
+    setCameraError(false);
+    setIsCameraMirrored(nextFacing === 'user');
   };
 
   // Slot operations (Retake / Upload / Clear)
@@ -380,6 +513,7 @@ export function StudioBooth({
   const handleRetakeSlot = (slotIndex) => {
     const { isFriendSlot, targetIdx } = resolveSlotTarget(slotIndex);
     if (isFriendSlot || cameraError || isCapturing) return;
+    setMobileTab('camera');
     setTargetSlotIndex(targetIdx);
     runSingleShotSequence(timerDelay, targetIdx);
   };
@@ -402,6 +536,11 @@ export function StudioBooth({
           next[targetIdx] = result;
           return next;
         });
+        setMyLiveClips((prev) => {
+          const next = [...prev];
+          next[targetIdx] = null;
+          return next;
+        });
       }
     };
     reader.readAsDataURL(file);
@@ -417,6 +556,11 @@ export function StudioBooth({
       });
     } else {
       setMyPhotos((prev) => {
+        const next = [...prev];
+        next[targetIdx] = null;
+        return next;
+      });
+      setMyLiveClips((prev) => {
         const next = [...prev];
         next[targetIdx] = null;
         return next;
@@ -518,27 +662,29 @@ export function StudioBooth({
   const selectedSticker = stickers.find((s) => s.id === selectedStickerId) || null;
 
   // Render clean PNG from stripRef
-  const renderStripPng = async () => {
+  const renderStripPng = async (pixelRatio = 3) => {
     if (!stripRef.current) return null;
     setSelectedStickerId(null);
     setIsExporting(true);
+    setExportMode('strip');
 
     // Allow React to commit clean state without selection outlines
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
     try {
-      return await toPng(stripRef.current, { pixelRatio: 3, cacheBust: true });
+      return await toPng(stripRef.current, { pixelRatio, cacheBust: true });
     } catch {
       // Fallback without cross-origin font embedding if blocked
-      return await toPng(stripRef.current, { pixelRatio: 2, skipFonts: true });
+      return await toPng(stripRef.current, { pixelRatio: Math.min(2, pixelRatio), skipFonts: true });
     } finally {
+      setExportMode('normal');
       setIsExporting(false);
     }
   };
 
   const handleDownloadStrip = async () => {
     try {
-      const dataUrl = await renderStripPng();
+      const dataUrl = await renderStripPng(3);
       if (!dataUrl) return;
       const link = document.createElement('a');
       link.download = `snappop-${selectedLayout.id}-${Date.now()}.png`;
@@ -550,11 +696,133 @@ export function StudioBooth({
     }
   };
 
+  const handleDownload4RPrint = async () => {
+    if (isExporting || isExporting4R) return;
+    setIsExporting4R(true);
+    try {
+      const stripPng = await renderStripPng(3);
+      if (!stripPng) return;
+      const isNarrowStrip = selectedLayout.cols === 1 && selectedLayout.type !== 'duo-wide';
+      const sheetDataUrl = await build4RPrintSheetDataUrl(stripPng, isNarrowStrip);
+      const link = document.createElement('a');
+      link.download = `snappop-4r-print-${selectedLayout.id}-${Date.now()}.png`;
+      link.href = sheetDataUrl;
+      link.click();
+      confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+    } catch (err) {
+      console.error('Gagal membuat lembar cetak 4R:', err);
+    } finally {
+      setIsExporting4R(false);
+    }
+  };
+
+  const handleDownloadGif = async () => {
+    if (!stripRef.current || !hasAnyLiveClip || isExporting || isExportingGif) return;
+    setIsExportingGif(true);
+    setSelectedStickerId(null);
+    setIsLivePreviewPlaying(false);
+
+    try {
+      const stripEl = stripRef.current;
+      const stripRect = stripEl.getBoundingClientRect();
+      const slotElements = stripEl.querySelectorAll('[data-slot-index]');
+      const slotRects = Array.from(slotElements).map((el) => {
+        const r = el.getBoundingClientRect();
+        const computed = window.getComputedStyle(el);
+        return {
+          index: Number(el.getAttribute('data-slot-index')),
+          x: r.left - stripRect.left,
+          y: r.top - stripRect.top,
+          width: r.width,
+          height: r.height,
+          borderRadius: parseFloat(computed.borderTopLeftRadius) || 0,
+        };
+      });
+
+      setIsExporting(true);
+      setExportMode('strip');
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+      let baseStripDataUrl;
+      try {
+        baseStripDataUrl = await toPng(stripEl, { pixelRatio: 2, cacheBust: true });
+      } catch {
+        baseStripDataUrl = await toPng(stripEl, { pixelRatio: 1.5, skipFonts: true });
+      }
+
+      let overlayDataUrl = null;
+      if (stickers.length > 0 || selectedFrame.decorType) {
+        setExportMode('overlay');
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        try {
+          overlayDataUrl = await toPng(stripEl, { pixelRatio: 2, cacheBust: true });
+        } catch {
+          overlayDataUrl = await toPng(stripEl, { pixelRatio: 1.5, skipFonts: true });
+        }
+      }
+
+      setExportMode('normal');
+      setIsExporting(false);
+
+      const gifBlob = await buildAnimatedStripGifBlob({
+        baseStripDataUrl,
+        overlayDataUrl,
+        stripRect,
+        slotRects,
+        liveClips: { mine: myLiveClips, friend: [] },
+        filter: selectedFilter,
+        isDualMode: studioMode === 'dual' && selectedLayout.supportsDual,
+        swapLayout,
+      });
+
+      const gifUrl = URL.createObjectURL(gifBlob);
+      const link = document.createElement('a');
+      link.download = `snappop-live-${selectedLayout.id}-${Date.now()}.gif`;
+      link.href = gifUrl;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(gifUrl), 1500);
+      confetti({ particleCount: 90, spread: 70, origin: { y: 0.7 } });
+    } catch (err) {
+      console.error('Gagal mengekspor GIF bergerak:', err);
+    } finally {
+      setExportMode('normal');
+      setIsExporting(false);
+      setIsExportingGif(false);
+    }
+  };
+
+  const handleShareStrip = async () => {
+    try {
+      const dataUrl = await renderStripPng(3);
+      if (!dataUrl) return;
+      const blob = await dataUrlToBlob(dataUrl);
+      const result = await shareOrCopyImage({
+        blob,
+        filename: `snappop-${selectedLayout.id}-${Date.now()}.png`,
+        title: stripTitle || selectedLayout.defaultTitle,
+        text: 'Hasil foto strip dari SnapPop Studio!',
+      });
+
+      if (result === 'shared') {
+        setShareNotice('Berhasil dibagikan!');
+      } else if (result === 'copied') {
+        setShareNotice('Disalin ke clipboard!');
+      } else if (result === 'downloaded') {
+        setShareNotice('PNG diunduh!');
+      }
+      if (result !== 'cancelled') {
+        setTimeout(() => setShareNotice(''), 2600);
+      }
+    } catch (err) {
+      console.error('Gagal membagikan strip:', err);
+    }
+  };
+
   const handleSaveStripToGallery = async () => {
     try {
-      const dataUrl = await renderStripPng();
+      const dataUrl = await renderStripPng(3);
       if (!dataUrl) return;
-      onSaveToGallery({
+      await onSaveToGallery({
         id: `strip-${Date.now()}`,
         title: stripTitle || selectedLayout.defaultTitle,
         layoutName: selectedLayout.name,
@@ -565,6 +833,7 @@ export function StudioBooth({
           month: 'short',
           year: 'numeric',
         }),
+        createdAtMs: Date.now(),
       });
       setSavedNotice(true);
       setTimeout(() => setSavedNotice(false), 2600);
@@ -589,25 +858,62 @@ export function StudioBooth({
   const hasAnyPhoto = myPhotos.some(Boolean) || friendPhotos.some(Boolean);
 
   return (
-    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 flex flex-col gap-6">
+    <div className="max-w-[1380px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8 flex flex-col gap-4 sm:gap-6">
+      {/* MOBILE STUDIO WORKSPACE SWITCHER */}
+      <div className="lg:hidden sticky top-14 z-40 -mx-3.5 px-3.5 py-2 bg-[#faf9f6]/95 backdrop-blur-sm border-b border-zinc-200">
+        <div className="grid grid-cols-2 gap-1 p-1 bg-zinc-200/75 rounded-xl border border-zinc-200">
+          <button
+            type="button"
+            onClick={() => setMobileTab('camera')}
+            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${
+              mobileTab === 'camera'
+                ? 'bg-white text-zinc-900 shadow-xs'
+                : 'text-zinc-600'
+            }`}
+          >
+            <Camera className="w-3.5 h-3.5" />
+            <span>Kamera &amp; Filter</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab('edit')}
+            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${
+              mobileTab === 'edit'
+                ? 'bg-white text-zinc-900 shadow-xs'
+                : 'text-zinc-600'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Strip &amp; Edit</span>
+            <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-zinc-900 text-white text-[10px] font-mono tabular-nums leading-none">
+              {filledCountForMe}/{maxSlotsForMe}
+            </span>
+          </button>
+        </div>
+      </div>
+
       {/* TOP WORKSPACE CONTROLS: MODE + GRID LAYOUTS */}
-      <div className="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 pb-4">
+      <div
+        className={`${
+          mobileTab === 'camera' ? 'flex' : 'hidden lg:flex'
+        } bg-white border border-zinc-200 rounded-2xl p-3.5 sm:p-5 flex-col gap-3.5 sm:gap-4`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-3 sm:pb-4">
           <div className="flex flex-col gap-0.5">
-            <h1 className="font-serif text-xl sm:text-2xl font-medium tracking-tight text-zinc-900">
+            <h1 className="font-serif text-lg sm:text-2xl font-medium tracking-tight text-zinc-900">
               Bilik Kamera
             </h1>
             <p className="text-xs text-zinc-500">
-              Pilih mau foto sendiri atau berdua, lalu tentukan format grid.
+              Pilih mode foto dan format grid yang kamu mau.
             </p>
           </div>
 
           {/* Mode Segmented Toggle */}
-          <div className="flex items-center gap-1 p-1 bg-zinc-100 rounded-xl border border-zinc-200">
+          <div className="flex items-center gap-1 p-1 bg-zinc-100 rounded-xl border border-zinc-200 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => handleModeChange('solo')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 studioMode === 'solo'
                   ? 'bg-white text-zinc-900 shadow-xs border border-zinc-200'
                   : 'text-zinc-600 hover:text-zinc-900'
@@ -619,7 +925,7 @@ export function StudioBooth({
             <button
               type="button"
               onClick={() => handleModeChange('dual')}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 studioMode === 'dual'
                   ? 'bg-white text-zinc-900 shadow-xs border border-zinc-200'
                   : 'text-zinc-600 hover:text-zinc-900'
@@ -631,7 +937,7 @@ export function StudioBooth({
           </div>
         </div>
 
-        {/* 8 Varied Grid Layout Selector */}
+        {/* 8 Varied Grid Layout Selector (Horizontal rail on mobile, Grid on sm+) */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-zinc-700">
@@ -641,7 +947,7 @@ export function StudioBooth({
               {selectedLayout.name} · {selectedLayout.slots} foto
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+          <div className="flex overflow-x-auto gap-2 pb-1 snap-x sm:grid sm:grid-cols-4 lg:grid-cols-8 sm:overflow-visible sm:pb-0">
             {GRID_LAYOUTS.map((layout) => {
               const isSelected = selectedLayout.id === layout.id;
               const disabledInDual = studioMode === 'dual' && !layout.supportsDual;
@@ -651,7 +957,7 @@ export function StudioBooth({
                   type="button"
                   disabled={disabledInDual}
                   onClick={() => onSelectLayout(layout)}
-                  className={`flex flex-col items-center justify-center gap-2 p-2.5 rounded-xl border text-center transition-all ${
+                  className={`min-w-[104px] shrink-0 snap-start sm:min-w-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-2.5 rounded-xl border text-center transition-all ${
                     isSelected
                       ? 'bg-[#ffe169]/35 border-zinc-900 text-zinc-900'
                       : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:border-zinc-400 hover:bg-white'
@@ -662,7 +968,7 @@ export function StudioBooth({
                     <span className="text-[11px] font-bold leading-tight whitespace-nowrap">
                       {layout.name}
                     </span>
-                    <span className="text-[10px] text-zinc-500 leading-tight mt-0.5">
+                    <span className="text-[10px] text-zinc-500 leading-tight mt-0.5 whitespace-nowrap">
                       {layout.subtitle}
                     </span>
                   </div>
@@ -751,12 +1057,16 @@ export function StudioBooth({
       </div>
 
       {/* MAIN TWO-COLUMN STUDIO WORKSPACE */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         {/* LEFT COLUMN: VIEWFINDER, CAMERA CONTROLS, FILTERS */}
-        <div className="lg:col-span-7 flex flex-col gap-5">
+        <div
+          className={`${
+            mobileTab === 'camera' ? 'flex' : 'hidden lg:flex'
+          } lg:col-span-7 flex-col gap-4 sm:gap-5`}
+        >
           {/* Camera Viewfinder Card */}
-          <div className="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
-            <div className="flex items-center justify-between text-xs text-zinc-600">
+          <div className="bg-white border border-zinc-200 rounded-2xl p-3.5 sm:p-5 flex flex-col gap-3 sm:gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-zinc-600">
               <div className="flex items-center gap-2 font-medium">
                 <span className="font-semibold text-zinc-900">Layar Kamera</span>
                 <span aria-hidden="true">·</span>
@@ -773,7 +1083,20 @@ export function StudioBooth({
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleToggleFacingMode}
+                  title="Ganti kamera depan / belakang"
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap ${
+                    facingMode === 'environment'
+                      ? 'bg-zinc-900 text-white border-zinc-900'
+                      : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400'
+                  }`}
+                >
+                  <SwitchCamera className="w-3.5 h-3.5" />
+                  {facingMode === 'user' ? 'Depan' : 'Belakang'}
+                </button>
                 <button
                   type="button"
                   onClick={() => setIsCameraMirrored((prev) => !prev)}
@@ -788,9 +1111,22 @@ export function StudioBooth({
                 </button>
                 <button
                   type="button"
+                  onClick={() => setShowPosePrompts((prev) => !prev)}
+                  title="Tampilkan / sembunyikan ide pose otomatis"
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap ${
+                    showPosePrompts
+                      ? 'bg-[#ffe169]/45 text-zinc-900 border-zinc-900'
+                      : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400'
+                  }`}
+                >
+                  <Lightbulb className="w-3.5 h-3.5" />
+                  Pose
+                </button>
+                <button
+                  type="button"
                   onClick={() => setSoundEnabled((prev) => !prev)}
                   title={soundEnabled ? 'Matikan suara shutter' : 'Nyalakan suara shutter'}
-                  className="p-1.5 rounded-lg border border-zinc-200 text-zinc-700 hover:border-zinc-400 bg-white"
+                  className="p-1.5 rounded-lg border border-zinc-200 text-zinc-700 hover:border-zinc-400 bg-white ml-auto sm:ml-0"
                 >
                   {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
                 </button>
@@ -808,11 +1144,48 @@ export function StudioBooth({
                 <div className="absolute inset-0 z-40 bg-white animate-camera-flash pointer-events-none" />
               )}
 
+              {/* Automatic Pose Prompt Pill */}
+              {(() => {
+                const nextEmptyIdx = myPhotos.findIndex((item) => !item);
+                const activeSlot =
+                  targetSlotIndex !== null
+                    ? targetSlotIndex
+                    : nextEmptyIdx !== -1
+                      ? nextEmptyIdx
+                      : Math.min(filledCountForMe, maxSlotsForMe - 1);
+                const canShowPrompt =
+                  showPosePrompts &&
+                  !cameraError &&
+                  (filledCountForMe < maxSlotsForMe || targetSlotIndex !== null);
+                if (!canShowPrompt) return null;
+                const activeDeck = POSE_PROMPT_DECKS[poseDeckIndex % POSE_PROMPT_DECKS.length];
+                const promptText = activeDeck[activeSlot % activeDeck.length];
+                return (
+                  <div className="absolute top-2 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-black/70 backdrop-blur-xs text-white text-[10px] sm:text-[11px] font-medium whitespace-nowrap max-w-[94%] border border-white/15">
+                    <span className="text-[#ffe169] font-semibold shrink-0">
+                      Pose #{activeSlot + 1}:
+                    </span>
+                    <span className="truncate">{promptText}</span>
+                    <button
+                      type="button"
+                      onClick={() => setPoseDeckIndex((idx) => (idx + 1) % POSE_PROMPT_DECKS.length)}
+                      title="Acak ide pose"
+                      className="ml-0.5 text-zinc-300 hover:text-[#ffe169] shrink-0"
+                    >
+                      <Shuffle className="w-3 h-3" />
+                    </button>
+                  </div>
+                );
+              })()}
+
               {/* Countdown Overlay */}
               {countdown !== null && (
-                <div className="absolute inset-0 z-30 bg-black/40 backdrop-blur-[2px] flex items-center justify-center pointer-events-none">
-                  <span className="text-8xl font-extrabold text-[#ffe169] font-mono tabular-nums drop-shadow-md">
+                <div className="absolute inset-0 z-30 bg-black/40 backdrop-blur-[2px] flex flex-col items-center justify-center gap-1.5 sm:gap-2 pointer-events-none">
+                  <span className="text-6xl sm:text-8xl font-extrabold text-[#ffe169] font-mono tabular-nums drop-shadow-md">
                     {countdown}
+                  </span>
+                  <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-white/85 bg-black/45 px-2.5 py-0.5 rounded-full">
+                    Merekam Live Clip
                   </span>
                 </div>
               )}
@@ -822,12 +1195,13 @@ export function StudioBooth({
                 {!cameraError ? (
                   <>
                     <Webcam
+                      key={facingMode}
                       audio={false}
                       ref={webcamRef}
                       mirrored={isCameraMirrored}
                       screenshotFormat="image/jpeg"
                       screenshotQuality={0.92}
-                      videoConstraints={{ facingMode: 'user', width: 1280, height: 960 }}
+                      videoConstraints={{ facingMode, width: 1280, height: 960 }}
                       onUserMedia={() => setCameraError(false)}
                       onUserMediaError={() => setCameraError(true)}
                       style={{
@@ -846,17 +1220,29 @@ export function StudioBooth({
                         Cek izin kamera browser, atau langsung upload foto dari galeri HP/laptop kamu.
                       </p>
                     </div>
-                    <label className="mt-1 inline-flex items-center gap-2 px-4 py-2 bg-[#ffe169] text-zinc-900 text-xs font-semibold rounded-lg cursor-pointer hover:brightness-95">
-                      <ImagePlus className="w-4 h-4" />
-                      Pilih Foto dari Galeri
-                      <input
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        className="hidden"
-                        onChange={handleBulkUpload}
-                      />
-                    </label>
+                    <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
+                      {facingMode === 'environment' && (
+                        <button
+                          type="button"
+                          onClick={handleToggleFacingMode}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-zinc-800 border border-zinc-600 text-white text-xs font-semibold rounded-lg hover:bg-zinc-700"
+                        >
+                          <SwitchCamera className="w-4 h-4" />
+                          Kembali ke Kamera Depan
+                        </button>
+                      )}
+                      <label className="inline-flex items-center gap-2 px-4 py-2 bg-[#ffe169] text-zinc-900 text-xs font-semibold rounded-lg cursor-pointer hover:brightness-95">
+                        <ImagePlus className="w-4 h-4" />
+                        Pilih Foto dari Galeri
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="hidden"
+                          onChange={handleBulkUpload}
+                        />
+                      </label>
+                    </div>
                   </div>
                 )}
 
@@ -888,8 +1274,8 @@ export function StudioBooth({
             </div>
 
             {/* Camera Action Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 pt-1">
+              <div className="flex items-center justify-between sm:justify-start gap-2">
                 {/* Timer Selector */}
                 <div className="flex items-center gap-1 p-1 bg-zinc-100 rounded-xl border border-zinc-200">
                   {[1, 3, 5, 10].map((sec) => (
@@ -965,7 +1351,7 @@ export function StudioBooth({
                   type="button"
                   onClick={handleMainShutter}
                   disabled={cameraError || isCapturing || (filledCountForMe >= maxSlotsForMe && targetSlotIndex === null)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-45 text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0"
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-45 text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0"
                 >
                   <Camera className="w-4 h-4" />
                   {isCapturing
@@ -980,10 +1366,27 @@ export function StudioBooth({
                 </button>
               </div>
             </div>
+
+            {/* Mobile Quick Jump to Strip & Edit once photos exist */}
+            {hasAnyPhoto && !isCapturing && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileTab('edit');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="lg:hidden w-full py-2.5 px-4 rounded-xl bg-[#ffe169] border border-zinc-900 text-zinc-900 text-xs font-semibold flex items-center justify-center gap-1.5"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                {filledCountForMe >= maxSlotsForMe
+                  ? 'Semua Foto Siap! Hias & Download Strip →'
+                  : `Lihat & Hias Strip (${filledCountForMe}/${maxSlotsForMe}) →`}
+              </button>
+            )}
           </div>
 
           {/* Filter Strip Card */}
-          <div className="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+          <div className="bg-white border border-zinc-200 rounded-2xl p-3.5 sm:p-5 flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-zinc-800">
                 Filter &amp; Tone Kamera
@@ -1051,9 +1454,13 @@ export function StudioBooth({
         </div>
 
         {/* RIGHT COLUMN: INSPECTOR + INTERACTIVE STRIP CANVAS + EXPORT */}
-        <div className="lg:col-span-5 flex flex-col gap-5">
-          {/* Inspector Panel (Frame / Stickers / Text) */}
-          <div className="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+        <div
+          className={`${
+            mobileTab === 'edit' ? 'flex' : 'hidden lg:flex'
+          } lg:col-span-5 flex-col gap-4 sm:gap-5`}
+        >
+          {/* Inspector Panel (Below Preview on Mobile, Above Preview on Desktop) */}
+          <div className="order-2 lg:order-1 bg-white border border-zinc-200 rounded-2xl p-3.5 sm:p-5 flex flex-col gap-4">
             <div className="flex items-center gap-1 p-1 bg-zinc-100 rounded-xl border border-zinc-200">
               <button
                 type="button"
@@ -1406,14 +1813,51 @@ export function StudioBooth({
             )}
           </div>
 
-          {/* LIVE PHOTO STRIP CANVAS PREVIEW */}
-          <div className="bg-[#f1efe9] border border-zinc-200 rounded-2xl p-6 flex flex-col items-center gap-5">
+          {/* LIVE PHOTO STRIP CANVAS PREVIEW (First on Mobile, Second on Desktop) */}
+          <div className="order-1 lg:order-2 bg-[#f1efe9] border border-zinc-200 rounded-2xl p-3 sm:p-6 flex flex-col items-center gap-4">
+            {hasAnyLiveClip && (
+              <div className="w-full max-w-[356px] flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-zinc-600">
+                  <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
+                  LIVE PHOTO READY
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLivePreviewFrame(0);
+                    setIsLivePreviewPlaying((prev) => !prev);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+                    isLivePreviewPlaying
+                      ? 'bg-zinc-900 text-white border-zinc-900'
+                      : 'bg-white text-zinc-800 border-zinc-300 hover:border-zinc-900'
+                  }`}
+                >
+                  {isLivePreviewPlaying ? (
+                    <>
+                      <Square className="w-3 h-3 fill-current" />
+                      Berhenti
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3 h-3 fill-current" />
+                      Putar Live
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+
             <PhotoStripCanvas
               stripRef={stripRef}
               layout={selectedLayout}
               frame={selectedFrame}
               filter={selectedFilter}
               photos={{ mine: myPhotos, friend: friendPhotos }}
+              liveClips={{ mine: myLiveClips, friend: [] }}
+              isLivePreviewPlaying={isLivePreviewPlaying}
+              livePreviewFrame={livePreviewFrame}
+              exportMode={exportMode}
               stickers={stickers}
               selectedStickerId={selectedStickerId}
               onSelectSticker={setSelectedStickerId}
@@ -1434,21 +1878,70 @@ export function StudioBooth({
             />
 
             {/* Export Actions */}
-            <div className="w-full max-w-[356px] flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={handleDownloadStrip}
-                disabled={!hasAnyPhoto || isExporting}
-                className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-45 text-white text-sm font-semibold transition-all"
-              >
-                <Download className="w-4 h-4" />
-                {isExporting ? 'Menyiapkan gambar...' : 'Download PNG'}
-              </button>
+            <div className="w-full max-w-[356px] flex flex-col gap-2 pt-1">
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadStrip}
+                  disabled={!hasAnyPhoto || isExporting || isExportingGif || isExporting4R}
+                  className="col-span-2 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 disabled:opacity-45 text-white text-sm font-semibold transition-all whitespace-nowrap"
+                >
+                  <Download className="w-4 h-4" />
+                  {isExporting && !isExportingGif && !isExporting4R
+                    ? 'Menyiapkan...'
+                    : 'Download PNG'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleShareStrip}
+                  disabled={!hasAnyPhoto || isExporting || isExportingGif || isExporting4R}
+                  title="Bagikan langsung ke WhatsApp / IG / Media Sosial"
+                  className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-[#ffe169] hover:brightness-95 disabled:opacity-45 border border-zinc-900 text-zinc-900 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap"
+                >
+                  <Share2 className="w-4 h-4" />
+                  <span>{shareNotice ? 'Siap!' : 'Bagikan'}</span>
+                </button>
+              </div>
+
+              {shareNotice && (
+                <div className="text-center text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg py-1 px-2">
+                  {shareNotice}
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadGif}
+                  disabled={!hasAnyLiveClip || isExporting || isExportingGif || isExporting4R}
+                  title={
+                    hasAnyLiveClip
+                      ? 'Ekspor strip bergerak (.gif) dari rekaman live kamera'
+                      : 'Ambil foto lewat kamera untuk mengaktifkan Live GIF'
+                  }
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white hover:bg-zinc-50 disabled:opacity-45 border border-zinc-300 text-zinc-900 text-xs font-semibold transition-all whitespace-nowrap"
+                >
+                  <Film className="w-3.5 h-3.5" />
+                  {isExportingGif ? 'Render GIF...' : 'Live GIF'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownload4RPrint}
+                  disabled={!hasAnyPhoto || isExporting || isExportingGif || isExporting4R}
+                  title="Unduh lembar cetak 4R isi 2 strip berdampingan"
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white hover:bg-zinc-50 disabled:opacity-45 border border-zinc-300 text-zinc-900 text-xs font-semibold transition-all whitespace-nowrap"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  {isExporting4R ? 'Menyiapkan 4R...' : 'Cetak 4R (2 Strip)'}
+                </button>
+              </div>
 
               <button
                 type="button"
                 onClick={handleSaveStripToGallery}
-                disabled={!hasAnyPhoto || isExporting}
+                disabled={!hasAnyPhoto || isExporting || isExportingGif || isExporting4R}
                 className="w-full flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl bg-white hover:bg-zinc-50 disabled:opacity-45 border border-zinc-300 text-zinc-900 text-xs font-semibold transition-all"
               >
                 <Save className="w-3.5 h-3.5" />

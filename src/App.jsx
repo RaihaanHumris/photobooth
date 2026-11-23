@@ -11,12 +11,14 @@ import {
 import { GRID_LAYOUTS, FRAME_CATEGORIES, FRAME_THEMES } from './data/boothPresets';
 import { GridLayoutPreview } from './components/GridLayoutPreview';
 import { StudioBooth } from './components/StudioBooth';
-
-const HERO_IMG = '/src/assets/images/hero_photobooth_friends_1794963899165.jpg';
-const PRINTS_IMG = '/src/assets/images/showcase_strip_prints_1794963900643.jpg';
-const BOOTH_IMG = '/src/assets/images/showcase_studio_props_1794963901249.jpg';
-
-const GALLERY_STORAGE_KEY = 'snappop_gallery_v1';
+import {
+  loadGalleryStrips,
+  saveGalleryStrip,
+  deleteGalleryStrip,
+} from './utils/galleryDb';
+import HERO_IMG from './assets/images/hero_photobooth_friends_1794963899165.jpg';
+import PRINTS_IMG from './assets/images/showcase_strip_prints_1794963900643.jpg';
+import BOOTH_IMG from './assets/images/showcase_studio_props_1794963901249.jpg';
 
 const CURATED_INSPIRATIONS = [
   {
@@ -39,15 +41,6 @@ const CURATED_INSPIRATIONS = [
   },
 ];
 
-function loadSavedGallery() {
-  try {
-    const raw = localStorage.getItem(GALLERY_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
 export default function App() {
   const [currentPage, setCurrentPage] = useState('beranda');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -55,16 +48,18 @@ export default function App() {
   const [selectedLayout, setSelectedLayout] = useState(GRID_LAYOUTS[0]);
   const [selectedFrame, setSelectedFrame] = useState(FRAME_THEMES[0]);
   const [catalogFrameCategory, setCatalogFrameCategory] = useState('Semua');
-  const [savedStrips, setSavedStrips] = useState(loadSavedGallery);
+  const [savedStrips, setSavedStrips] = useState([]);
   const [lightboxItem, setLightboxItem] = useState(null);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(savedStrips));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [savedStrips]);
+    let active = true;
+    loadGalleryStrips().then((items) => {
+      if (active) setSavedStrips(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -74,11 +69,13 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const handleSaveToGallery = (item) => {
-    setSavedStrips((prev) => [item, ...prev].slice(0, 18));
+  const handleSaveToGallery = async (item) => {
+    const saved = await saveGalleryStrip(item);
+    setSavedStrips((prev) => [saved, ...prev.filter((existing) => existing.id !== saved.id)]);
   };
 
-  const handleDeleteSavedStrip = (id) => {
+  const handleDeleteSavedStrip = async (id) => {
+    await deleteGalleryStrip(id);
     setSavedStrips((prev) => prev.filter((item) => item.id !== id));
     if (lightboxItem?.id === id) setLightboxItem(null);
   };
@@ -99,10 +96,10 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#faf9f6] text-[#18181b]">
+    <div className="min-h-screen flex flex-col justify-between bg-[#faf9f6] text-[#18181b] overflow-x-clip">
       {/* ================= TOP NAVIGATION (3-ZONE CONTRACT) ================= */}
       <header className="sticky top-0 z-50 w-full bg-[#faf9f6]/95 backdrop-blur-sm border-b border-zinc-200">
-        <div className="max-w-[1380px] mx-auto h-16 sm:h-18 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
+        <div className="max-w-[1380px] mx-auto h-14 sm:h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
@@ -110,7 +107,7 @@ export default function App() {
               setCurrentPage('beranda');
               setIsMobileMenuOpen(false);
             }}
-            className="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 whitespace-nowrap shrink-0"
+            className="font-serif text-lg sm:text-2xl font-semibold tracking-tight text-zinc-900 whitespace-nowrap shrink-0"
           >
             SnapPop Studio
           </button>
@@ -134,30 +131,31 @@ export default function App() {
           </nav>
 
           {/* Zone 3: 1 Primary CTA + Mobile Menu Trigger */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={() => launchStudioWith(null, null)}
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
             >
-              <Camera className="w-4 h-4" />
-              Buka Studio
+              <Camera className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span className="sm:hidden">Studio</span>
+              <span className="hidden sm:inline">Buka Studio</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
               aria-label="Menu navigasi"
-              className="md:hidden flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-200 bg-white text-zinc-900"
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 bg-white text-zinc-900"
             >
-              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
         {/* Mobile Drawer */}
         {isMobileMenuOpen && (
-          <div className="md:hidden bg-white border-t border-zinc-200 px-4 py-4 flex flex-col gap-2">
+          <div className="md:hidden bg-white border-t border-zinc-200 px-4 py-3 flex flex-col gap-1.5 shadow-sm">
             {navItems.map((nav) => (
               <button
                 key={nav.id}
@@ -183,30 +181,30 @@ export default function App() {
       <main className="flex-1 w-full">
         {/* PAGE 1: BERANDA */}
         {currentPage === 'beranda' && (
-          <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16 flex flex-col gap-16">
+          <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-16 flex flex-col gap-10 sm:gap-16">
             {/* Split-Screen Editorial Hero */}
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-              <div className="lg:col-span-6 flex flex-col justify-center gap-6">
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-stretch">
+              <div className="lg:col-span-6 flex flex-col justify-center gap-4 sm:gap-6">
                 <p className="text-xs font-medium text-zinc-500">
                   Bilik foto web · Sendiri atau bareng teman
                 </p>
 
-                <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-normal tracking-tight text-zinc-900 leading-[1.08] [text-wrap:balance]">
+                <h1 className="font-serif text-[2rem] sm:text-5xl lg:text-[3.5rem] font-normal tracking-tight text-zinc-900 leading-[1.08] [text-wrap:balance]">
                   Foto strip ala self-studio,{' '}
                   <em className="italic font-normal text-zinc-700">langsung dari browser.</em>
                 </h1>
 
-                <p className="text-base sm:text-lg text-zinc-600 max-w-xl leading-relaxed">
+                <p className="text-sm sm:text-lg text-zinc-600 max-w-xl leading-relaxed">
                   Pilih format grid kesukaanmu, pasang timer, lalu tempel stiker dan catatan
                   kecil di atasnya. Bisa dipakai sendiri atau nyambung kamera bareng teman dari
                   beda HP.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
                   <button
                     type="button"
                     onClick={() => launchStudioWith(null, null)}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold transition-colors whitespace-nowrap"
                   >
                     <Camera className="w-4 h-4" />
                     Masuk ke Studio
@@ -214,7 +212,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setCurrentPage('frame')}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-zinc-300 hover:border-zinc-900 text-zinc-900 text-sm font-semibold transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border border-zinc-300 hover:border-zinc-900 text-zinc-900 text-sm font-semibold transition-colors whitespace-nowrap"
                   >
                     Lihat Pilihan Grid
                     <ArrowRight className="w-4 h-4" />
@@ -223,7 +221,7 @@ export default function App() {
               </div>
 
               <div className="lg:col-span-6">
-                <div className="h-full min-h-[320px] lg:min-h-[440px] rounded-2xl overflow-hidden border border-zinc-200 bg-zinc-100">
+                <div className="h-full min-h-[240px] sm:min-h-[320px] lg:min-h-[440px] rounded-2xl overflow-hidden border border-zinc-200 bg-zinc-100">
                   <img
                     src={HERO_IMG}
                     alt="Dua sahabat berpose ceria di dalam bilik self-photo studio"
