@@ -1,5 +1,6 @@
 import { Camera, Upload, X } from 'lucide-react';
 import { StickerArt } from './StickerArt';
+import { FilterOverlay } from './FilterOverlay';
 
 function FrameDecorations({ decorType }) {
   if (!decorType) return null;
@@ -620,8 +621,9 @@ export function PhotoStripCanvas({
               className="w-full h-full object-cover select-none pointer-events-none"
               style={{ filter: filter.cssFilter === 'none' ? undefined : filter.cssFilter }}
             />
+            <FilterOverlay filter={filter} />
             {!isExporting && (
-              <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5">
+              <div className="absolute inset-0 z-10 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5">
                 <button
                   type="button"
                   onClick={(e) => {

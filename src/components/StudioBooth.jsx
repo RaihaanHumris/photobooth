@@ -36,6 +36,7 @@ import {
 import { GridLayoutPreview } from './GridLayoutPreview';
 import { StickerArt } from './StickerArt';
 import { PhotoStripCanvas } from './PhotoStripCanvas';
+import { FilterOverlay } from './FilterOverlay';
 import { playCountdownBeep, playShutterSound } from '../utils/sound';
 
 const generatePeerId = (customUsername) =>
@@ -819,20 +820,23 @@ export function StudioBooth({
               {/* Local Webcam or Fallback */}
               <div className="relative w-full h-full overflow-hidden">
                 {!cameraError ? (
-                  <Webcam
-                    audio={false}
-                    ref={webcamRef}
-                    mirrored={isCameraMirrored}
-                    screenshotFormat="image/jpeg"
-                    screenshotQuality={0.92}
-                    videoConstraints={{ facingMode: 'user', width: 1280, height: 960 }}
-                    onUserMedia={() => setCameraError(false)}
-                    onUserMediaError={() => setCameraError(true)}
-                    style={{
-                      filter: selectedFilter.cssFilter === 'none' ? undefined : selectedFilter.cssFilter,
-                    }}
-                    className="w-full h-full object-cover"
-                  />
+                  <>
+                    <Webcam
+                      audio={false}
+                      ref={webcamRef}
+                      mirrored={isCameraMirrored}
+                      screenshotFormat="image/jpeg"
+                      screenshotQuality={0.92}
+                      videoConstraints={{ facingMode: 'user', width: 1280, height: 960 }}
+                      onUserMedia={() => setCameraError(false)}
+                      onUserMediaError={() => setCameraError(true)}
+                      style={{
+                        filter: selectedFilter.cssFilter === 'none' ? undefined : selectedFilter.cssFilter,
+                      }}
+                      className="w-full h-full object-cover"
+                    />
+                    <FilterOverlay filter={selectedFilter} />
+                  </>
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center text-center p-6 bg-zinc-900 text-white gap-3">
                     <Camera className="w-9 h-9 text-zinc-400" />
@@ -857,7 +861,7 @@ export function StudioBooth({
                 )}
 
                 {studioMode === 'dual' && (
-                  <span className="absolute bottom-2.5 left-2.5 bg-black/70 text-white px-2 py-0.5 rounded text-[11px] font-medium">
+                  <span className="absolute bottom-2.5 left-2.5 z-10 bg-black/70 text-white px-2 py-0.5 rounded text-[11px] font-medium">
                     {username || 'Anda'}
                   </span>
                 )}
@@ -875,7 +879,8 @@ export function StudioBooth({
                     }}
                     className="w-full h-full object-cover"
                   />
-                  <span className="absolute bottom-2.5 left-2.5 bg-black/70 text-white px-2 py-0.5 rounded text-[11px] font-medium">
+                  <FilterOverlay filter={selectedFilter} />
+                  <span className="absolute bottom-2.5 left-2.5 z-10 bg-black/70 text-white px-2 py-0.5 rounded text-[11px] font-medium">
                     {connectedFriend.name}
                   </span>
                 </div>
@@ -981,10 +986,11 @@ export function StudioBooth({
           <div className="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-zinc-800">
-                Tone Warna
+                Filter &amp; Tone Kamera
               </span>
               <span className="text-xs text-zinc-500">
-                {selectedFilter.name} · {selectedFilter.category}
+                <span className="font-semibold text-zinc-800">{selectedFilter.name}</span>
+                {selectedFilter.tagline ? ` · ${selectedFilter.tagline}` : ''}
               </span>
             </div>
 
@@ -1005,23 +1011,35 @@ export function StudioBooth({
               ))}
             </div>
 
-            <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
-              {FILTERS.filter(
-                (f) => filterCategory === 'Semua' || f.category === filterCategory
-              ).map((filter) => {
+            <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2 max-h-[220px] overflow-y-auto pr-1">
+              {FILTERS.filter((f) => {
+                if (filterCategory === 'Semua') return true;
+                if (filterCategory === 'Trending') return Boolean(f.isTrending);
+                return f.category === filterCategory;
+              }).map((filter) => {
                 const active = selectedFilter.id === filter.id;
                 return (
                   <button
                     key={filter.id}
                     type="button"
                     onClick={() => setSelectedFilter(filter)}
-                    className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border text-center transition-all ${
+                    title={filter.tagline ? `${filter.name} — ${filter.tagline}` : filter.name}
+                    className={`relative flex flex-col items-center gap-1.5 p-2 rounded-xl border text-center transition-all ${
                       active
                         ? 'border-zinc-900 bg-[#ffe169]/30 text-zinc-900'
                         : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400'
                     }`}
                   >
-                    <span className={`w-6 h-6 rounded-full border border-zinc-300 ${filter.swatchClass}`} />
+                    {filter.isTrending && (
+                      <span
+                        aria-label="Lagi tren"
+                        className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-rose-500"
+                      />
+                    )}
+                    <span
+                      className={`w-7 h-7 rounded-full border border-zinc-300 shadow-2xs ${filter.swatchClass || ''}`}
+                      style={filter.swatchGradient ? { background: filter.swatchGradient } : undefined}
+                    />
                     <span className="text-[10px] font-semibold leading-tight whitespace-nowrap truncate w-full">
                       {filter.name}
                     </span>
