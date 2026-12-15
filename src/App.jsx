@@ -484,6 +484,43 @@ export default function App() {
                           ADMIT 1
                         </span>
                       )}
+                      {frame.interactiveType === 'music-player' && (
+                        <span className="pointer-events-none absolute bottom-1.5 inset-x-2 flex items-center justify-between text-[8px] font-mono text-emerald-300 font-bold">
+                          <span>▶ 1:24</span>
+                          <span>♡</span>
+                        </span>
+                      )}
+                      {frame.interactiveType === 'boarding-pass' && (
+                        <span className="pointer-events-none absolute bottom-1.5 inset-x-2 flex items-center justify-between text-[8px] font-mono text-zinc-900 font-bold">
+                          <span>CGK → TYO</span>
+                          <span className="text-rose-700">14A</span>
+                        </span>
+                      )}
+                      {frame.interactiveType === 'chat-bubble' && (
+                        <span className="pointer-events-none absolute bottom-1.5 right-1.5 bg-[#2563eb] text-white px-1.5 py-0.5 rounded-full text-[7px] font-sans font-semibold">
+                          lucu bgt! ♡
+                        </span>
+                      )}
+                      {frame.interactiveType === 'retro-os' && (
+                        <span className="pointer-events-none absolute top-1.5 right-1.5 bg-[#d4d0c8] text-zinc-900 border border-zinc-800 px-1 text-[7px] font-mono font-bold">
+                          _ □ ×
+                        </span>
+                      )}
+                      {frame.interactiveType === 'magazine' && (
+                        <span className="pointer-events-none absolute bottom-1.5 inset-x-2 text-center font-serif font-bold text-[10px] tracking-[0.2em] text-white drop-shadow-xs">
+                          MUSE
+                        </span>
+                      )}
+                      {frame.interactiveType === 'polaroid' && (
+                        <span className="pointer-events-none absolute bottom-1.5 inset-x-2 text-center font-serif italic text-[9px] text-zinc-800">
+                          core memory
+                        </span>
+                      )}
+                      {frame.interactiveType === 'id-card' && (
+                        <span className="pointer-events-none absolute bottom-1.5 right-1.5 bg-white/85 text-zinc-900 border border-zinc-800 px-1 rounded-2xs text-[7px] font-mono font-bold">
+                          ID · VIP ✓
+                        </span>
+                      )}
                       <span
                         className={`relative z-10 text-[9px] font-mono uppercase tracking-widest ${
                           frame.isDark ? 'text-white/85' : 'text-zinc-800/80'
@@ -499,7 +536,9 @@ export default function App() {
                     </div>
                     <div>
                       <div className="text-xs font-semibold text-zinc-900">{frame.name}</div>
-                      <div className="text-[11px] text-zinc-500">{frame.category}</div>
+                      <div className="text-[11px] text-zinc-500">
+                        {frame.interactiveType ? 'Interaktif · Bisa diedit' : frame.category}
+                      </div>
                     </div>
                   </button>
                 ))}

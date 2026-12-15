@@ -13,6 +13,7 @@ import {
   ImagePlus,
   Layers,
   Lightbulb,
+  Pencil,
   Play,
   Printer,
   RefreshCw,
@@ -25,6 +26,7 @@ import {
   SwitchCamera,
   Trash2,
   Type,
+  Undo2,
   Users,
   User,
   Volume2,
@@ -41,11 +43,14 @@ import {
   STICKER_CATEGORIES,
   STICKER_PACKS,
   POSE_PROMPT_DECKS,
+  DEFAULT_FRAME_META,
+  DOODLE_COLORS,
 } from '../data/boothPresets';
 import { GridLayoutPreview } from './GridLayoutPreview';
 import { StickerArt } from './StickerArt';
 import { PhotoStripCanvas } from './PhotoStripCanvas';
 import { FilterOverlay } from './FilterOverlay';
+import { InteractiveFrameControls } from './InteractiveFrameChrome';
 import { playCountdownBeep, playShutterSound } from '../utils/sound';
 import {
   build4RPrintSheetDataUrl,
@@ -116,13 +121,27 @@ export function StudioBooth({
   const [photoGap, setPhotoGap] = useState('normal'); // 'normal' | 'tight'
   const [swapLayout, setSwapLayout] = useState(false);
 
-  // Stickers
+  // Stickers & Interactive Frame / Doodle
+  const [frameMeta, setFrameMeta] = useState(DEFAULT_FRAME_META);
+  const [doodleStrokes, setDoodleStrokes] = useState([]);
+  const [doodleColor, setDoodleColor] = useState(DOODLE_COLORS[0].hex);
+  const [doodleWidth, setDoodleWidth] = useState(3.5);
   const [stickers, setStickers] = useState([]);
   const [selectedStickerId, setSelectedStickerId] = useState(null);
   const [stickerCategory, setStickerCategory] = useState('Semua');
   const [customTextValue, setCustomTextValue] = useState('');
   const [customTextColor, setCustomTextColor] = useState('#ffe169');
   const [customTextFont, setCustomTextFont] = useState('sans');
+
+  const handleUpdateFrameMeta = (patch) => {
+    setFrameMeta((prev) => ({ ...prev, ...patch }));
+  };
+
+  const handleAddDoodleStroke = (stroke) => {
+    setDoodleStrokes((prev) => [...prev, stroke]);
+  };
+
+  const isDrawingMode = inspectorTab === 'doodle';
 
   // Export & Save Feedback
   const [isExporting, setIsExporting] = useState(false);
@@ -751,7 +770,7 @@ export function StudioBooth({
       }
 
       let overlayDataUrl = null;
-      if (stickers.length > 0 || selectedFrame.decorType) {
+      if (stickers.length > 0 || selectedFrame.decorType || doodleStrokes.length > 0) {
         setExportMode('overlay');
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         try {
@@ -1465,37 +1484,52 @@ export function StudioBooth({
               <button
                 type="button"
                 onClick={() => setInspectorTab('frame')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`flex-1 flex items-center justify-center gap-1 py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap ${
                   inspectorTab === 'frame'
                     ? 'bg-white text-zinc-900 shadow-xs'
                     : 'text-zinc-600 hover:text-zinc-900'
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" />
+                <Layers className="w-3.5 h-3.5 shrink-0" />
                 Bingkai
               </button>
               <button
                 type="button"
                 onClick={() => setInspectorTab('sticker')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`flex-1 flex items-center justify-center gap-1 py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap ${
                   inspectorTab === 'sticker'
                     ? 'bg-white text-zinc-900 shadow-xs'
                     : 'text-zinc-600 hover:text-zinc-900'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                Stiker ({stickers.length})
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                Stiker{stickers.length > 0 ? ` (${stickers.length})` : ''}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedStickerId(null);
+                  setInspectorTab('doodle');
+                }}
+                className={`flex-1 flex items-center justify-center gap-1 py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap ${
+                  inspectorTab === 'doodle'
+                    ? 'bg-white text-zinc-900 shadow-xs'
+                    : 'text-zinc-600 hover:text-zinc-900'
+                }`}
+              >
+                <Pencil className="w-3.5 h-3.5 shrink-0" />
+                Coret{doodleStrokes.length > 0 ? ` (${doodleStrokes.length})` : ''}
               </button>
               <button
                 type="button"
                 onClick={() => setInspectorTab('text')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`flex-1 flex items-center justify-center gap-1 py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap ${
                   inspectorTab === 'text'
                     ? 'bg-white text-zinc-900 shadow-xs'
                     : 'text-zinc-600 hover:text-zinc-900'
                 }`}
               >
-                <Type className="w-3.5 h-3.5" />
+                <Type className="w-3.5 h-3.5 shrink-0" />
                 Teks
               </button>
             </div>
@@ -1531,12 +1565,18 @@ export function StudioBooth({
                         type="button"
                         onClick={() => onSelectFrame(frame)}
                         title={`${frame.name} (${frame.category})`}
-                        className={`flex flex-col items-center gap-1.5 p-1.5 rounded-xl border transition-all ${
+                        className={`relative flex flex-col items-center gap-1.5 p-1.5 rounded-xl border transition-all ${
                           active
                             ? 'border-zinc-900 bg-zinc-100'
                             : 'border-zinc-200 hover:border-zinc-400'
                         }`}
                       >
+                        {frame.interactiveType && (
+                          <span
+                            className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#e11d48]"
+                            title="Bingkai interaktif"
+                          />
+                        )}
                         <span
                           className={`w-8 h-8 rounded-lg border border-zinc-300 ${frame.patternClass}`}
                           style={frame.patternClass ? undefined : { background: frame.swatch }}
@@ -1548,6 +1588,19 @@ export function StudioBooth({
                     );
                   })}
                 </div>
+
+                {/* Contextual Controls for Interactive Pinterest Frames */}
+                {selectedFrame.interactiveType && (
+                  <InteractiveFrameControls
+                    frame={selectedFrame}
+                    meta={frameMeta}
+                    onUpdateMeta={handleUpdateFrameMeta}
+                    onOpenDoodleTab={() => {
+                      setSelectedStickerId(null);
+                      setInspectorTab('doodle');
+                    }}
+                  />
+                )}
 
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100">
                   <button
@@ -1708,7 +1761,83 @@ export function StudioBooth({
               </div>
             )}
 
-            {/* TAB 3: CUSTOM CAPTION & TEXT STICKER */}
+            {/* TAB 3: FREEHAND DOODLE PEN */}
+            {inspectorTab === 'doodle' && (
+              <div className="flex flex-col gap-3.5">
+                <div className="bg-[#faf9f6] border border-zinc-200 rounded-xl p-3 flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-zinc-900">Warna Spidol</span>
+                    <div className="flex items-center gap-1.5">
+                      {DOODLE_COLORS.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          title={c.name}
+                          onClick={() => setDoodleColor(c.hex)}
+                          style={{ backgroundColor: c.hex }}
+                          className={`w-6 h-6 rounded-full border transition-transform ${
+                            doodleColor === c.hex
+                              ? 'border-zinc-900 ring-2 ring-zinc-900 ring-offset-1 scale-105'
+                              : 'border-zinc-300'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-zinc-900">Ketebalan</span>
+                    <div className="flex items-center gap-1.5">
+                      {[
+                        { label: 'Tipis', value: 2 },
+                        { label: 'Sedang', value: 3.5 },
+                        { label: 'Tebal', value: 6 },
+                      ].map((w) => (
+                        <button
+                          key={w.label}
+                          type="button"
+                          onClick={() => setDoodleWidth(w.value)}
+                          className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                            doodleWidth === w.value
+                              ? 'bg-zinc-900 text-white border-zinc-900'
+                              : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400'
+                          }`}
+                        >
+                          {w.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={doodleStrokes.length === 0}
+                    onClick={() => setDoodleStrokes((prev) => prev.slice(0, -1))}
+                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-zinc-200 bg-white hover:border-zinc-400 disabled:opacity-45 text-xs font-semibold text-zinc-800"
+                  >
+                    <Undo2 className="w-3.5 h-3.5" />
+                    Undo Coretan
+                  </button>
+                  <button
+                    type="button"
+                    disabled={doodleStrokes.length === 0}
+                    onClick={() => setDoodleStrokes([])}
+                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-rose-200 bg-rose-50/70 hover:bg-rose-50 disabled:opacity-45 text-xs font-semibold text-rose-700"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Hapus Semua
+                  </button>
+                </div>
+
+                <p className="text-xs text-zinc-500 leading-relaxed">
+                  Coret langsung di atas strip foto pakai jari atau mouse — cocok buat gambar hati, tanda tangan, atau panah ala bilik foto viral.
+                </p>
+              </div>
+            )}
+
+            {/* TAB 4: CUSTOM CAPTION & TEXT STICKER */}
             {inspectorTab === 'text' && (
               <div className="flex flex-col gap-3.5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1862,6 +1991,13 @@ export function StudioBooth({
               selectedStickerId={selectedStickerId}
               onSelectSticker={setSelectedStickerId}
               onUpdateSticker={handleUpdateSticker}
+              frameMeta={frameMeta}
+              onUpdateFrameMeta={handleUpdateFrameMeta}
+              doodleStrokes={doodleStrokes}
+              isDrawingMode={isDrawingMode}
+              activeDoodleColor={doodleColor}
+              activeDoodleWidth={doodleWidth}
+              onAddDoodleStroke={handleAddDoodleStroke}
               stripTitle={stripTitle}
               stripSubtitle={stripSubtitle}
               showDateStamp={showDateStamp}

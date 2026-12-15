@@ -1,6 +1,32 @@
+import { useState, useRef, useEffect } from 'react';
 import { Camera, Upload, X } from 'lucide-react';
 import { StickerArt } from './StickerArt';
 import { FilterOverlay } from './FilterOverlay';
+import {
+  InteractiveFrameTop,
+  InteractiveFrameBottom,
+} from './InteractiveFrameChrome';
+import { getInteractiveContainerClasses } from '../data/interactiveFrameThemes';
+
+function buildSmoothSvgPath(points, width, height) {
+  if (!points || points.length === 0) return '';
+  const pts = points.map((p) => ({
+    x: (p.x / 100) * width,
+    y: (p.y / 100) * height,
+  }));
+  if (pts.length === 1) {
+    return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)} L ${(pts[0].x + 0.2).toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  }
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 1; i < pts.length - 1; i += 1) {
+    const midX = (pts[i].x + pts[i + 1].x) / 2;
+    const midY = (pts[i].y + pts[i + 1].y) / 2;
+    d += ` Q ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${midX.toFixed(1)} ${midY.toFixed(1)}`;
+  }
+  const last = pts[pts.length - 1];
+  d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+  return d;
+}
 
 function FrameDecorations({ decorType }) {
   if (!decorType) return null;
@@ -539,6 +565,13 @@ export function PhotoStripCanvas({
   selectedStickerId,
   onSelectSticker,
   onUpdateSticker,
+  frameMeta,
+  onUpdateFrameMeta,
+  doodleStrokes = [],
+  isDrawingMode = false,
+  activeDoodleColor = '#18181b',
+  activeDoodleWidth = 3,
+  onAddDoodleStroke,
   stripTitle,
   stripSubtitle,
   showDateStamp,
@@ -553,6 +586,90 @@ export function PhotoStripCanvas({
   onUploadToSlot,
   onClearSlot,
 }) {
+  const doodleLayerRef = useRef(null);
+  const [svgSize, setSvgSize] = useState({ width: 320, height: 640 });
+  const [draftStroke, setDraftStroke] = useState(null);
+  const draftStrokeRef = useRef(null);
+
+  useEffect(() => {
+    const el = doodleLayerRef.current;
+    if (!el) return undefined;
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setSvgSize({ width: rect.width, height: rect.height });
+      }
+    };
+    update();
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(update);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [layout.id, frame.id]);
+
+  const getRelativePoint = (clientX, clientY) => {
+    const el = doodleLayerRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    return {
+      x: Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100)),
+      y: Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100)),
+    };
+  };
+
+  const handleDoodlePointerDown = (e) => {
+    if (!isDrawingMode || isExporting) return;
+    e.stopPropagation();
+    e.preventDefault();
+    if (e.currentTarget.setPointerCapture) {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if pointer capture is unsupported
+      }
+    }
+    const pt = getRelativePoint(e.clientX, e.clientY);
+    if (!pt) return;
+    const stroke = {
+      id: `doodle-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      color: activeDoodleColor,
+      width: activeDoodleWidth,
+      points: [pt],
+    };
+    draftStrokeRef.current = stroke;
+    setDraftStroke(stroke);
+  };
+
+  const handleDoodlePointerMove = (e) => {
+    if (!draftStrokeRef.current) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const pt = getRelativePoint(e.clientX, e.clientY);
+    if (!pt) return;
+    const prevPts = draftStrokeRef.current.points;
+    const last = prevPts[prevPts.length - 1];
+    if (last && Math.hypot(pt.x - last.x, pt.y - last.y) < 0.35) return;
+    const updated = {
+      ...draftStrokeRef.current,
+      points: [...prevPts, pt],
+    };
+    draftStrokeRef.current = updated;
+    setDraftStroke(updated);
+  };
+
+  const finishDoodleStroke = () => {
+    if (!draftStrokeRef.current) return;
+    const committed = draftStrokeRef.current;
+    draftStrokeRef.current = null;
+    setDraftStroke(null);
+    if (onAddDoodleStroke && committed.points.length > 0) {
+      onAddDoodleStroke(committed);
+    }
+  };
 
   const fontClassMap = {
     sans: 'font-sans',
@@ -563,6 +680,7 @@ export function PhotoStripCanvas({
   const radiusClass = photoRadius === 'rounded' ? 'rounded-lg' : 'rounded-none';
   const gapClass = photoGap === 'tight' ? 'gap-1.5' : 'gap-2.5';
   const isOverlayExport = exportMode === 'overlay';
+  const resolvedTheme = getInteractiveContainerClasses(frame, frameMeta || {});
 
   // Compute display slots based on solo vs dual mode
   const totalSlots = layout.slots;
@@ -795,35 +913,45 @@ export function PhotoStripCanvas({
           : ''
       } ${frame.decorType === 'autumn-scrapbook' ? 'pt-6 px-1.5' : ''}`}
     >
-      {/* Header Title */}
-      <div
-        className={`flex flex-col gap-0.5 text-center ${
-          frame.isEditorialNewspaper ? 'border-b-2 border-[#2c3041] pb-2' : ''
-        } ${frame.decorType === 'receipt' ? 'border-b border-dashed border-zinc-400 pb-2 pt-2' : ''} ${
-          frame.decorType === 'cinema' ? 'border-b-2 border-dotted border-[#991b1b]/60 pb-2 pt-2' : ''
-        } ${frame.decorType === 'concert-vip' || frame.decorType === 'digicam' ? 'pt-2' : ''}`}
-      >
-        {frame.id === 'story-of-love' ? (
-          <div className="mx-auto px-4 py-1 border border-[#fecdd3]/75 bg-[#5f0d18] rounded-sm outline outline-1 outline-[#fecdd3]/40 outline-offset-2">
-            <span className="font-serif italic text-xs font-semibold tracking-wide text-[#fff1f2]">
-              {stripTitle || 'Story Of Love'}
-            </span>
-          </div>
-        ) : (
-          <div className={`text-xs font-extrabold tracking-[0.18em] uppercase leading-tight ${fontClassMap[frame.fontStyle]}`}>
-            {stripTitle || layout.defaultTitle}
-          </div>
-        )}
-        {stripSubtitle && (
-          <div className={`text-[10px] tracking-wide ${frame.subTextClass}`}>
-            {stripSubtitle}
-          </div>
-        )}
-      </div>
+      {/* Header Title or Interactive Frame Top Chrome */}
+      {frame.interactiveType ? (
+        <InteractiveFrameTop
+          frame={frame}
+          meta={frameMeta || {}}
+          onUpdateMeta={onUpdateFrameMeta}
+          formattedDate={formattedDate}
+          isExporting={isExporting}
+        />
+      ) : (
+        <div
+          className={`flex flex-col gap-0.5 text-center ${
+            frame.isEditorialNewspaper ? 'border-b-2 border-[#2c3041] pb-2' : ''
+          } ${frame.decorType === 'receipt' ? 'border-b border-dashed border-zinc-400 pb-2 pt-2' : ''} ${
+            frame.decorType === 'cinema' ? 'border-b-2 border-dotted border-[#991b1b]/60 pb-2 pt-2' : ''
+          } ${frame.decorType === 'concert-vip' || frame.decorType === 'digicam' ? 'pt-2' : ''}`}
+        >
+          {frame.id === 'story-of-love' ? (
+            <div className="mx-auto px-4 py-1 border border-[#fecdd3]/75 bg-[#5f0d18] rounded-sm outline outline-1 outline-[#fecdd3]/40 outline-offset-2">
+              <span className="font-serif italic text-xs font-semibold tracking-wide text-[#fff1f2]">
+                {stripTitle || 'Story Of Love'}
+              </span>
+            </div>
+          ) : (
+            <div className={`text-xs font-extrabold tracking-[0.18em] uppercase leading-tight ${fontClassMap[frame.fontStyle]}`}>
+              {stripTitle || layout.defaultTitle}
+            </div>
+          )}
+          {stripSubtitle && (
+            <div className={`text-[10px] tracking-wide ${frame.subTextClass}`}>
+              {stripSubtitle}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Dual Mode Column Header */}
       {isDualMode && layout.supportsDual && (
-        <div className={`grid grid-cols-2 text-center text-[10px] font-bold tracking-wide border-b pb-1 ${frame.isDark ? 'border-zinc-700' : 'border-zinc-900/20'}`}>
+        <div className={`grid grid-cols-2 text-center text-[10px] font-bold tracking-wide border-b pb-1 ${resolvedTheme.isDark ? 'border-zinc-700' : 'border-zinc-900/20'}`}>
           <span className="truncate px-1">{!swapLayout ? (myName || 'Anda') : (friendName || 'Teman')}</span>
           <span className="truncate px-1">{!swapLayout ? (friendName || 'Teman') : (myName || 'Anda')}</span>
         </div>
@@ -832,13 +960,26 @@ export function PhotoStripCanvas({
       {/* Photo Grid */}
       {renderGridBody()}
 
-      {/* Footer Stamp */}
-      <div className={`flex items-center justify-between text-[10px] font-mono ${hasExtraBottomPad ? 'pt-5' : 'pt-1'} ${frame.subTextClass}`}>
-        <span className="font-semibold tracking-wider">SNAPPOP STUDIO</span>
-        {showDateStamp && <span className="tabular-nums">{formattedDate}</span>}
-      </div>
+      {/* Footer Stamp or Interactive Frame Bottom Chrome */}
+      {frame.interactiveType ? (
+        <InteractiveFrameBottom
+          frame={frame}
+          meta={frameMeta || {}}
+          onUpdateMeta={onUpdateFrameMeta}
+          formattedDate={formattedDate}
+          showDateStamp={showDateStamp}
+          isExporting={isExporting}
+        />
+      ) : (
+        <div className={`flex items-center justify-between text-[10px] font-mono ${hasExtraBottomPad ? 'pt-5' : 'pt-1'} ${frame.subTextClass}`}>
+          <span className="font-semibold tracking-wider">SNAPPOP STUDIO</span>
+          {showDateStamp && <span className="tabular-nums">{formattedDate}</span>}
+        </div>
+      )}
     </div>
   );
+
+  const allStrokes = draftStroke ? [...doodleStrokes, draftStroke] : doodleStrokes;
 
   return (
     <div
@@ -849,8 +990,10 @@ export function PhotoStripCanvas({
           ? { background: 'transparent', borderColor: 'transparent', boxShadow: 'none' }
           : undefined
       }
-      className={`relative select-none border-2 rounded-xl transition-colors duration-200 overflow-hidden ${layout.stripWidthClass} ${
-        isOverlayExport ? '' : `shadow-md ${frame.containerClass} ${frame.patternClass}`
+      className={`relative select-none border-2 ${
+        frame.interactiveType === 'retro-os' ? 'rounded-sm' : 'rounded-xl'
+      } transition-colors duration-200 overflow-hidden ${layout.stripWidthClass} ${
+        isOverlayExport ? '' : `shadow-md ${resolvedTheme.containerClass} ${resolvedTheme.patternClass}`
       } ${
         frame.isFilmStrip ? 'px-6 py-4' : frame.decorType === 'cozy-cafe' ? 'pl-6 pr-4 py-4' : 'p-4'
       }`}
@@ -871,6 +1014,14 @@ export function PhotoStripCanvas({
         </>
       )}
 
+      {/* Boarding Pass Ticket Notches */}
+      {frame.interactiveType === 'boarding-pass' && !isOverlayExport && (
+        <>
+          <span className="pointer-events-none absolute -left-2.5 bottom-[74px] w-5 h-5 rounded-full bg-[#f1efe9] border border-zinc-800 z-20" />
+          <span className="pointer-events-none absolute -right-2.5 bottom-[74px] w-5 h-5 rounded-full bg-[#f1efe9] border border-zinc-800 z-20" />
+        </>
+      )}
+
       <div className={isOverlayExport ? 'opacity-0 pointer-events-none' : ''}>
         {stripBody}
       </div>
@@ -881,11 +1032,14 @@ export function PhotoStripCanvas({
       {/* Draggable Stickers Layer (z-30) */}
       <div className="absolute inset-0 z-30 pointer-events-none overflow-hidden">
         {stickers.map((sticker) => {
-          const isSelected = !isExporting && sticker.id === selectedStickerId;
+          const isSelected = !isExporting && !isDrawingMode && sticker.id === selectedStickerId;
           return (
             <div
               key={sticker.id}
-              onPointerDown={(e) => handleStickerPointerDown(e, sticker)}
+              onPointerDown={(e) => {
+                if (isDrawingMode) return;
+                handleStickerPointerDown(e, sticker);
+              }}
               onClick={(e) => e.stopPropagation()}
               style={{
                 left: `${sticker.x}%`,
@@ -893,7 +1047,9 @@ export function PhotoStripCanvas({
                 zIndex: sticker.zIndex || 10,
                 transform: `translate(-50%, -50%) rotate(${sticker.rotation || 0}deg) scaleX(${sticker.flipX ? -1 : 1})`,
               }}
-              className={`absolute pointer-events-auto cursor-grab active:cursor-grabbing touch-none transition-shadow ${
+              className={`absolute ${
+                isDrawingMode ? 'pointer-events-none' : 'pointer-events-auto cursor-grab active:cursor-grabbing'
+              } touch-none transition-shadow ${
                 isSelected ? 'ring-2 ring-[#e11d48] ring-offset-2 rounded-md bg-white/10' : ''
               }`}
             >
@@ -901,6 +1057,51 @@ export function PhotoStripCanvas({
             </div>
           );
         })}
+      </div>
+
+      {/* Freehand Doodle SVG Layer (z-40, visible in both normal & GIF overlay exports) */}
+      <div
+        ref={doodleLayerRef}
+        onPointerDown={handleDoodlePointerDown}
+        onPointerMove={handleDoodlePointerMove}
+        onPointerUp={finishDoodleStroke}
+        onPointerCancel={finishDoodleStroke}
+        onClick={(e) => {
+          if (isDrawingMode) e.stopPropagation();
+        }}
+        className={`absolute inset-0 z-40 overflow-hidden ${
+          isDrawingMode && !isExporting
+            ? 'pointer-events-auto cursor-crosshair touch-none'
+            : 'pointer-events-none'
+        }`}
+      >
+        {allStrokes.length > 0 && (
+          <svg
+            className="w-full h-full block"
+            viewBox={`0 0 ${svgSize.width} ${svgSize.height}`}
+            fill="none"
+          >
+            {allStrokes.map((stroke) => (
+              <path
+                key={stroke.id}
+                d={buildSmoothSvgPath(stroke.points, svgSize.width, svgSize.height)}
+                stroke={stroke.color}
+                strokeWidth={stroke.width}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+            ))}
+          </svg>
+        )}
+
+        {isDrawingMode && !isExporting && (
+          <div className="pointer-events-none absolute top-2 inset-x-0 flex justify-center">
+            <span className="px-2.5 py-0.5 rounded-full bg-zinc-900/85 text-white text-[10px] font-semibold tracking-wide shadow-xs">
+              Mode Coret Aktif · Gambar di sini
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

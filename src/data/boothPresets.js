@@ -107,6 +107,7 @@ export const GRID_LAYOUTS = [
 
 export const FRAME_CATEGORIES = [
   'Semua',
+  'Interaktif',
   'Romance',
   'Fun',
   'Hero & Komik',
@@ -115,7 +116,7 @@ export const FRAME_CATEGORIES = [
 ];
 
 export const FRAME_THEMES = [
-  // MINIMAL
+  // MINIMAL (Default)
   {
     id: 'studio-white',
     name: 'Studio Putih',
@@ -126,6 +127,99 @@ export const FRAME_THEMES = [
     subTextClass: 'text-zinc-500',
     fontStyle: 'sans',
     patternClass: '',
+    isDark: false,
+  },
+
+  // INTERAKTIF (Viral Pinterest & Self-Studio)
+  {
+    id: 'music-player',
+    name: 'Now Playing',
+    category: 'Interaktif',
+    swatch: 'linear-gradient(135deg, #111827 0%, #166534 100%)',
+    containerClass: 'bg-[#121216] border-zinc-800 text-white',
+    slotBgClass: 'bg-zinc-900 border-white/15',
+    subTextClass: 'text-zinc-300',
+    fontStyle: 'sans',
+    patternClass: '',
+    interactiveType: 'music-player',
+    isDark: true,
+  },
+  {
+    id: 'boarding-pass',
+    name: 'Boarding Pass',
+    category: 'Interaktif',
+    swatch: 'linear-gradient(135deg, #f8f5ec 0%, #0f172a 100%)',
+    containerClass: 'bg-[#f8f5ec] border-zinc-800 text-zinc-900',
+    slotBgClass: 'bg-white border-zinc-300',
+    subTextClass: 'text-zinc-600',
+    fontStyle: 'mono',
+    patternClass: '',
+    interactiveType: 'boarding-pass',
+    isDark: false,
+  },
+  {
+    id: 'chat-bubble',
+    name: 'Chat Bubble',
+    category: 'Interaktif',
+    swatch: 'linear-gradient(135deg, #e0f2fe 0%, #2563eb 100%)',
+    containerClass: 'bg-[#f4f6fa] border-zinc-300 text-zinc-900',
+    slotBgClass: 'bg-white border-zinc-200',
+    subTextClass: 'text-zinc-500',
+    fontStyle: 'sans',
+    patternClass: '',
+    interactiveType: 'chat-bubble',
+    isDark: false,
+  },
+  {
+    id: 'retro-os-98',
+    name: 'Retro OS 98',
+    category: 'Interaktif',
+    swatch: 'linear-gradient(180deg, #0a246a 0%, #0a246a 28%, #d4d0c8 28%, #d4d0c8 100%)',
+    containerClass: 'bg-[#d4d0c8] border-zinc-800 text-zinc-900 frame-pattern-retro-bevel',
+    slotBgClass: 'bg-[#1a1a1d] border-zinc-700',
+    subTextClass: 'text-zinc-700',
+    fontStyle: 'mono',
+    patternClass: '',
+    interactiveType: 'retro-os',
+    isDark: false,
+  },
+  {
+    id: 'editorial-mag',
+    name: 'Cover Majalah',
+    category: 'Interaktif',
+    swatch: 'linear-gradient(135deg, #faf7f2 0%, #9f1239 100%)',
+    containerClass: 'bg-[#faf7f2] border-zinc-900 text-zinc-900',
+    slotBgClass: 'bg-zinc-200 border-zinc-900/20',
+    subTextClass: 'text-zinc-600',
+    fontStyle: 'serif',
+    patternClass: '',
+    interactiveType: 'magazine',
+    isDark: false,
+  },
+  {
+    id: 'instax-polaroid',
+    name: 'Instax Polaroid',
+    category: 'Interaktif',
+    swatch: '#fbfaf6',
+    containerClass: 'border-zinc-300 text-zinc-900',
+    slotBgClass: 'bg-zinc-900 border-zinc-300',
+    subTextClass: 'text-zinc-500',
+    fontStyle: 'serif',
+    patternClass: 'frame-pattern-polaroid-paper',
+    interactiveType: 'polaroid',
+    isDark: false,
+  },
+  {
+    id: 'idol-id-card',
+    name: 'Idol ID Card',
+    category: 'Interaktif',
+    swatch: 'linear-gradient(135deg, #e0f2fe 0%, #fae8ff 50%, #fef3c7 100%)',
+    containerClass: 'border-zinc-800 text-zinc-900',
+    slotBgClass: 'bg-white/90 border-zinc-800/30',
+    subTextClass: 'text-zinc-700',
+    fontStyle: 'mono',
+    patternClass: 'frame-pattern-holo-silver',
+    interactiveType: 'id-card',
     isDark: false,
   },
   {
@@ -877,4 +971,62 @@ export const POSE_PROMPT_DECKS = [
     'Ekspresi paling gemas!',
   ],
 ];
+
+export const DEFAULT_FRAME_META = {
+  // Now Playing
+  musicTitle: 'Golden Hour',
+  musicArtist: 'Besties Playlist',
+  musicProgress: 42,
+  musicIsPlaying: true,
+  musicLiked: true,
+  musicTheme: 'midnight', // 'midnight' | 'matcha' | 'rose' | 'light'
+
+  // Boarding Pass
+  bpFrom: 'CGK',
+  bpTo: 'TYO',
+  bpPassenger: 'SNAPPOP VIP',
+  bpSeat: '14A',
+  bpStampIndex: 0, // cycles ON BOARD / FIRST CLASS / VACATION / APPROVED
+
+  // Chat Bubble
+  chatContact: 'Bestie ♡',
+  chatTopMsg: 'eh foto yuk bentar lagi pulang!',
+  chatBottomMsg: 'lucu banget hasilnya!! 🥹',
+  chatReactionIndex: 0, // cycles ♡ / 😂 / 🔥 / 🥹 / !!
+  chatStyle: 'imsg', // 'imsg' | 'lavender' | 'dark'
+
+  // Retro OS 98
+  osWindowTitle: 'core_memory_2026.exe',
+  osTheme: 'classic', // 'classic' | 'pink' | 'mint'
+  osPopupVisible: true,
+  osPopupReply: 'Simpan selamanya?',
+
+  // Cover Majalah
+  magMasthead: 'MUSE',
+  magHeadline: 'THE GOLDEN ERA',
+  magTeaser: 'EDISI KHUSUS · POTRET HARI INI',
+  magTheme: 'ivory', // 'ivory' | 'crimson' | 'noir'
+
+  // Instax Polaroid
+  polaroidNote: 'hari ini seru banget!',
+  polaroidLocation: 'Jakarta · Self Booth',
+  polaroidMoodIndex: 0, // cycles CORE MEMORY / BEST DAY / GOLDEN HOUR / ARCHIVE
+
+  // Idol ID Card
+  idName: 'NADIA K.',
+  idClub: 'BESTIE CLUB',
+  idCode: 'SP-2026-08',
+  idHoloTheme: 'silver', // 'silver' | 'peach' | 'sky'
+  idVerified: true,
+};
+
+export const DOODLE_COLORS = [
+  { id: 'ink', name: 'Hitam', hex: '#18181b' },
+  { id: 'white', name: 'Putih', hex: '#ffffff' },
+  { id: 'coral', name: 'Merah', hex: '#e11d48' },
+  { id: 'butter', name: 'Kuning', hex: '#facc15' },
+  { id: 'cobalt', name: 'Biru', hex: '#2563eb' },
+  { id: 'matcha', name: 'Hijau', hex: '#16a34a' },
+];
+
 

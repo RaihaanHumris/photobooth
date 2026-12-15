@@ -160,6 +160,32 @@ body {
   background-position: 0 0, 8px 8px, 4px 4px;
 }
 
+/* Interactive Pinterest-inspired frame textures */
+.frame-pattern-holo-silver {
+  background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 26%, #fae8ff 52%, #fef3c7 76%, #e2e8f0 100%);
+}
+
+.frame-pattern-holo-peach {
+  background: linear-gradient(135deg, #fff1f2 0%, #ffedd5 32%, #fce7f3 66%, #fef9c3 100%);
+}
+
+.frame-pattern-holo-sky {
+  background: linear-gradient(135deg, #eff6ff 0%, #cffafe 34%, #e0e7ff 68%, #f0fdfa 100%);
+}
+
+.frame-pattern-retro-bevel {
+  box-shadow:
+    inset 2px 2px 0 #ffffff,
+    inset -2px -2px 0 #6b7280,
+    0 6px 18px rgba(0, 0, 0, 0.14);
+}
+
+.frame-pattern-polaroid-paper {
+  background-color: #fbfaf6;
+  background-image: radial-gradient(rgba(120, 113, 108, 0.08) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-camera-flash {
     animation: none;
