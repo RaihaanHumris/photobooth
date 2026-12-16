@@ -1563,7 +1563,19 @@ export function StudioBooth({
                       <button
                         key={frame.id}
                         type="button"
-                        onClick={() => onSelectFrame(frame)}
+                        onClick={() => {
+                          onSelectFrame(frame);
+                          if (
+                            frame.recommendedLayoutId &&
+                            studioMode === 'solo' &&
+                            !hasAnyPhoto
+                          ) {
+                            const rec = GRID_LAYOUTS.find(
+                              (g) => g.id === frame.recommendedLayoutId
+                            );
+                            if (rec) onSelectLayout(rec);
+                          }
+                        }}
                         title={`${frame.name} (${frame.category})`}
                         className={`relative flex flex-col items-center gap-1.5 p-1.5 rounded-xl border transition-all ${
                           active
@@ -1571,12 +1583,17 @@ export function StudioBooth({
                             : 'border-zinc-200 hover:border-zinc-400'
                         }`}
                       >
-                        {frame.interactiveType && (
+                        {frame.category === 'Spesial' ? (
+                          <span
+                            className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500"
+                            title="Bingkai Spesial"
+                          />
+                        ) : frame.interactiveType ? (
                           <span
                             className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#e11d48]"
                             title="Bingkai interaktif"
                           />
-                        )}
+                        ) : null}
                         <span
                           className={`w-8 h-8 rounded-lg border border-zinc-300 ${frame.patternClass}`}
                           style={frame.patternClass ? undefined : { background: frame.swatch }}
@@ -1589,12 +1606,17 @@ export function StudioBooth({
                   })}
                 </div>
 
-                {/* Contextual Controls for Interactive Pinterest Frames */}
+                {/* Contextual Controls for Interactive & Special Frames */}
                 {selectedFrame.interactiveType && (
                   <InteractiveFrameControls
                     frame={selectedFrame}
                     meta={frameMeta}
                     onUpdateMeta={handleUpdateFrameMeta}
+                    selectedLayout={selectedLayout}
+                    onSelectRecommendedLayout={(layoutId) => {
+                      const rec = GRID_LAYOUTS.find((g) => g.id === layoutId);
+                      if (rec) onSelectLayout(rec);
+                    }}
                     onOpenDoodleTab={() => {
                       setSelectedStickerId(null);
                       setInspectorTab('doodle');

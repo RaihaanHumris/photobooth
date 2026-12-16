@@ -81,7 +81,12 @@ export default function App() {
   };
 
   const launchStudioWith = (layout, frame) => {
-    if (layout) setSelectedLayout(layout);
+    if (layout) {
+      setSelectedLayout(layout);
+    } else if (frame?.recommendedLayoutId) {
+      const rec = GRID_LAYOUTS.find((g) => g.id === frame.recommendedLayoutId);
+      if (rec) setSelectedLayout(rec);
+    }
     if (frame) setSelectedFrame(frame);
     setCurrentPage('booth');
     setIsMobileMenuOpen(false);
@@ -521,6 +526,26 @@ export default function App() {
                           ID · VIP ✓
                         </span>
                       )}
+                      {frame.interactiveType === 'best-couple-news' && (
+                        <>
+                          <span className="pointer-events-none absolute top-7 inset-x-2 text-center font-script text-[13px] leading-none text-zinc-950">
+                            Best Couple
+                          </span>
+                          <span className="pointer-events-none absolute bottom-1.5 left-1.5 bg-[#dc2626] text-white px-1.5 py-0.5 rounded-2xs text-[7px] font-mono font-bold -rotate-6">
+                            🎀 SPECIAL
+                          </span>
+                        </>
+                      )}
+                      {frame.interactiveType === 'daylight-news' && (
+                        <span className="pointer-events-none absolute bottom-1.5 inset-x-2 text-center font-serif font-bold text-[10px] tracking-[0.16em] text-zinc-900 border-t border-zinc-900 pt-0.5">
+                          DAYLIGHT
+                        </span>
+                      )}
+                      {frame.id === 'special-mocha-film' && (
+                        <span className="pointer-events-none absolute bottom-1.5 right-2 text-[7.5px] font-mono text-[#e6ccb2] font-bold">
+                          35MM · MOCHA
+                        </span>
+                      )}
                       <span
                         className={`relative z-10 text-[9px] font-mono uppercase tracking-widest ${
                           frame.isDark ? 'text-white/85' : 'text-zinc-800/80'
@@ -537,7 +562,11 @@ export default function App() {
                     <div>
                       <div className="text-xs font-semibold text-zinc-900">{frame.name}</div>
                       <div className="text-[11px] text-zinc-500">
-                        {frame.interactiveType ? 'Interaktif · Bisa diedit' : frame.category}
+                        {frame.category === 'Spesial'
+                          ? 'Edisi Spesial'
+                          : frame.interactiveType
+                            ? 'Interaktif · Bisa diedit'
+                            : frame.category}
                       </div>
                     </div>
                   </button>

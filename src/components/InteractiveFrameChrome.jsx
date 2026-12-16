@@ -19,7 +19,56 @@ import {
   OS_THEMES,
   MAG_THEMES,
   HOLO_THEMES,
+  COUPLE_BOW_THEMES,
+  LYRIC_PAPER_THEMES,
 } from '../data/interactiveFrameThemes';
+
+function VintageAsterisk({ className = 'w-4 h-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none">
+      <path
+        d="M12 2V22M2 12H22M4.9 4.9L19.1 19.1M19.1 4.9L4.9 19.1"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+    </svg>
+  );
+}
+
+function MiniRibbonIcon({ className = 'w-6 h-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 36 22" fill="none">
+      <path
+        d="M16 11C12 5 5 3 3 7C1.5 10 3 15 6 16C10 17 13.5 14 16 11Z"
+        fill="#a1a1aa"
+        stroke="#27272a"
+        strokeWidth="1.4"
+      />
+      <path
+        d="M20 11C24 5 31 3 33 7C34.5 10 33 15 30 16C26 17 22.5 14 20 11Z"
+        fill="#a1a1aa"
+        stroke="#27272a"
+        strokeWidth="1.4"
+      />
+      <rect x="15.5" y="8" width="5" height="6" rx="2" fill="#52525b" stroke="#18181b" strokeWidth="1.3" />
+    </svg>
+  );
+}
+
+export function BestCoupleTickerBar({ meta, formattedDate }) {
+  const monthYear = (formattedDate || 'FEB 2026').toUpperCase();
+  return (
+    <div className="w-full bg-[#18181b] text-[#f5f1e6] px-2 py-1 flex items-center justify-between gap-1 text-[7.5px] font-mono font-semibold tracking-wider uppercase">
+      <span className="truncate">{meta?.coupleVolume || 'VOL. 2, NO. 2026'}</span>
+      <span className="shrink-0 opacity-85">✳</span>
+      <span className="truncate">{monthYear}</span>
+      <span className="shrink-0 opacity-85">✳</span>
+      <span className="truncate">{meta?.coupleEdition || 'SPECIAL EDITION'}</span>
+    </div>
+  );
+}
 
 function formatTrackTime(progressPercent) {
   const totalSec = 204; // 3:24
@@ -227,6 +276,92 @@ export function InteractiveFrameTop({
           </span>
         </div>
       </div>
+    );
+  }
+
+  if (type === 'best-couple-news') {
+    const cycleBow = (e) => {
+      e.stopPropagation();
+      if (isExporting) return;
+      const keys = Object.keys(COUPLE_BOW_THEMES);
+      const next = keys[(keys.indexOf(meta.coupleBowTheme) + 1) % keys.length];
+      onUpdateMeta({ coupleBowTheme: next });
+    };
+
+    return (
+      <div className="flex flex-col gap-1.5">
+        {/* Top Masthead Box: Ribbon | * Brand * | Ribbon */}
+        <button
+          type="button"
+          onClick={cycleBow}
+          title={isExporting ? undefined : 'Klik masthead untuk ganti warna pita gingham'}
+          className={`w-full grid grid-cols-[44px_1fr_44px] items-center border-y border-zinc-900 py-1 ${
+            isExporting ? 'pointer-events-none' : 'cursor-pointer'
+          }`}
+        >
+          <div className="flex items-center justify-center border-r border-zinc-900 pr-1">
+            <MiniRibbonIcon className="w-6 h-3.5" />
+          </div>
+          <div className="flex items-center justify-center gap-1.5 px-1 min-w-0">
+            <VintageAsterisk className="w-2.5 h-2.5 shrink-0 text-zinc-900" />
+            <span className="font-serif font-extrabold text-[13px] tracking-wide truncate text-zinc-950">
+              {meta.coupleBrand || 'Snappop'}
+            </span>
+            <VintageAsterisk className="w-2.5 h-2.5 shrink-0 text-zinc-900" />
+          </div>
+          <div className="flex items-center justify-center border-l border-zinc-900 pl-1">
+            <MiniRibbonIcon className="w-6 h-3.5" />
+          </div>
+        </button>
+
+        {/* Big Overlapping Editorial Headline: Script "Best Couple" + Bold "OF THE WEEK" */}
+        <div className="relative flex items-center justify-between gap-1 pt-0.5 pb-1 border-b-2 border-zinc-900">
+          <VintageAsterisk className="w-4 h-4 shrink-0 text-zinc-900" />
+          <div className="flex flex-col items-center text-center leading-none min-w-0 flex-1">
+            <span className="font-script text-[32px] sm:text-[36px] text-zinc-950 leading-[0.72] relative z-10 -mb-1.5 pr-1">
+              {meta.coupleScript || 'Best Couple'}
+            </span>
+            <span className="font-serif text-[20px] sm:text-[22px] font-black tracking-tight uppercase text-zinc-950 leading-none">
+              {meta.coupleHeadline || 'OF THE WEEK'}
+            </span>
+          </div>
+          <VintageAsterisk className="w-4 h-4 shrink-0 text-zinc-900" />
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'daylight-news') {
+    const t = LYRIC_PAPER_THEMES[meta.lyricPaperTheme] || LYRIC_PAPER_THEMES.cream;
+    const cyclePaper = (e) => {
+      e.stopPropagation();
+      if (isExporting) return;
+      const keys = Object.keys(LYRIC_PAPER_THEMES);
+      const next = keys[(keys.indexOf(meta.lyricPaperTheme) + 1) % keys.length];
+      onUpdateMeta({ lyricPaperTheme: next });
+    };
+
+    return (
+      <button
+        type="button"
+        onClick={cyclePaper}
+        title={isExporting ? undefined : 'Klik koran untuk ganti nuansa kertas'}
+        className={`w-full flex flex-col gap-1 text-center ${
+          isExporting ? 'pointer-events-none' : 'cursor-pointer'
+        }`}
+      >
+        <div className={`flex items-center justify-between text-[8px] font-serif italic border-b pb-0.5 ${t.rule} ${t.subText}`}>
+          <span>{meta.lyricVolume || 'Vol. 7 No. 18'}</span>
+          <span className="font-semibold not-italic uppercase tracking-widest">Special Edition</span>
+        </div>
+        <div className="font-serif text-[28px] sm:text-[32px] font-bold tracking-[0.14em] leading-none uppercase py-0.5">
+          {meta.lyricTitle || 'DAYLIGHT'}
+        </div>
+        <div className={`flex items-center justify-between text-[8px] font-mono border-y py-0.5 ${t.rule} ${t.subText}`}>
+          <span className="truncate">{meta.lyricArtist || 'Special Edition'}</span>
+          <span className="tabular-nums shrink-0">{formattedDate}</span>
+        </div>
+      </button>
     );
   }
 
@@ -620,6 +755,46 @@ export function InteractiveFrameBottom({
     );
   }
 
+  if (type === 'best-couple-news') {
+    const hasInlineTicker =
+      frame.hasInlineTicker;
+    return (
+      <div className="flex flex-col gap-1.5 pt-0.5">
+        {!hasInlineTicker && (
+          <BestCoupleTickerBar meta={meta} formattedDate={formattedDate} />
+        )}
+        <p className="font-serif text-[8.5px] leading-[1.35] text-zinc-800 pl-11 pr-0.5 text-justify">
+          {meta.coupleQuote ||
+            'Cinta tidak selalu tentang hal besar, tetapi tentang dua insan yang saling menguatkan saat lemah dan merayakan kebahagiaan bersama.'}
+        </p>
+        <div className="flex items-center justify-between border-t border-zinc-900 pt-1 text-[8.5px] font-mono font-semibold text-zinc-900 pl-11">
+          <span className="truncate">{meta.coupleHandle || '@snappop_studio'}</span>
+          <span className="shrink-0 tracking-wider">PAGE 01</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'daylight-news') {
+    const t = LYRIC_PAPER_THEMES[meta.lyricPaperTheme] || LYRIC_PAPER_THEMES.cream;
+    return (
+      <div className="flex flex-col gap-1 pt-0.5">
+        <div className={`grid grid-cols-2 gap-2 border-t pt-1.5 text-[7.5px] font-serif leading-[1.3] opacity-80 text-justify ${t.rule}`}>
+          <p>
+            I don&apos;t wanna look at anything else now that I saw you. I only see daylight in every quiet frame we keep.
+          </p>
+          <p>
+            Golden light, warm laughter, and a page saved just for us — printed fresh in today&apos;s special edition.
+          </p>
+        </div>
+        <div className={`flex items-center justify-between border-t pt-1 text-[8px] font-mono ${t.rule} ${t.subText}`}>
+          <span>SNAPPOP PRESS</span>
+          <span>{showDateStamp ? formattedDate : 'SPECIAL EDITION'}</span>
+        </div>
+      </div>
+    );
+  }
+
   return null;
 }
 
@@ -628,6 +803,8 @@ export function InteractiveFrameControls({
   meta,
   onUpdateMeta,
   onOpenDoodleTab,
+  selectedLayout,
+  onSelectRecommendedLayout,
 }) {
   if (!frame?.interactiveType) return null;
   const type = frame.interactiveType;
@@ -959,6 +1136,132 @@ export function InteractiveFrameControls({
                   onClick={() => onUpdateMeta({ idHoloTheme: key })}
                   className={`px-2 py-1 rounded-md text-[10px] font-semibold border ${
                     meta.idHoloTheme === key
+                      ? 'bg-zinc-900 text-white border-zinc-900'
+                      : 'bg-white text-zinc-700 border-zinc-200'
+                  }`}
+                >
+                  {item.label.split(' ')[0]}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {type === 'best-couple-news' && (
+        <div className="flex flex-col gap-2">
+          {selectedLayout && selectedLayout.id !== 'bento-1-2' && onSelectRecommendedLayout && (
+            <button
+              type="button"
+              onClick={() => onSelectRecommendedLayout('bento-1-2')}
+              className="w-full py-1.5 px-2.5 rounded-lg bg-[#ffe169] border border-zinc-900 text-[11px] font-semibold text-zinc-900 hover:brightness-95 transition-all"
+            >
+              Pakai Grid Kolase 1+2 (Persis Referensi Koran)
+            </button>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="text"
+              maxLength={22}
+              value={meta.coupleScript}
+              onChange={(e) => onUpdateMeta({ coupleScript: e.target.value })}
+              placeholder="Judul kaligrafi (Best Couple)"
+              className="px-2.5 py-1.5 text-xs bg-white border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+            />
+            <input
+              type="text"
+              maxLength={22}
+              value={meta.coupleHeadline}
+              onChange={(e) => onUpdateMeta({ coupleHeadline: e.target.value.toUpperCase() })}
+              placeholder="Judul besar (OF THE WEEK)"
+              className="px-2.5 py-1.5 text-xs font-serif font-bold uppercase bg-white border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="text"
+              maxLength={18}
+              value={meta.coupleBrand}
+              onChange={(e) => onUpdateMeta({ coupleBrand: e.target.value })}
+              placeholder="Header brand (Snappop)"
+              className="px-2.5 py-1.5 text-xs bg-white border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+            />
+            <input
+              type="text"
+              maxLength={24}
+              value={meta.coupleHandle}
+              onChange={(e) => onUpdateMeta({ coupleHandle: e.target.value })}
+              placeholder="@username_kamu"
+              className="px-2.5 py-1.5 text-xs font-mono bg-white border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+            />
+          </div>
+          <textarea
+            rows={2}
+            maxLength={160}
+            value={meta.coupleQuote}
+            onChange={(e) => onUpdateMeta({ coupleQuote: e.target.value })}
+            placeholder="Paragraf cerita singkat di bawah koran..."
+            className="px-2.5 py-1.5 text-xs bg-white border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900 resize-none"
+          />
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-medium text-zinc-600">Warna Pita</span>
+            <div className="flex items-center gap-1 flex-wrap justify-end">
+              {Object.entries(COUPLE_BOW_THEMES).map(([key, item]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => onUpdateMeta({ coupleBowTheme: key })}
+                  className={`px-2 py-1 rounded-md text-[10px] font-semibold border ${
+                    meta.coupleBowTheme === key
+                      ? 'bg-zinc-900 text-white border-zinc-900'
+                      : 'bg-white text-zinc-700 border-zinc-200'
+                  }`}
+                >
+                  {item.label.split(' ')[0]}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {type === 'daylight-news' && (
+        <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="text"
+              maxLength={18}
+              value={meta.lyricTitle}
+              onChange={(e) => onUpdateMeta({ lyricTitle: e.target.value.toUpperCase() })}
+              placeholder="Judul koran (DAYLIGHT)"
+              className="px-2.5 py-1.5 text-xs font-serif font-bold uppercase bg-white border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+            />
+            <input
+              type="text"
+              maxLength={24}
+              value={meta.lyricArtist}
+              onChange={(e) => onUpdateMeta({ lyricArtist: e.target.value })}
+              placeholder="Subjudul / nama lagu"
+              className="px-2.5 py-1.5 text-xs bg-white border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+            />
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <input
+              type="text"
+              maxLength={18}
+              value={meta.lyricVolume}
+              onChange={(e) => onUpdateMeta({ lyricVolume: e.target.value })}
+              placeholder="Vol. 7 No. 18"
+              className="w-28 px-2.5 py-1 text-xs font-mono bg-white border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+            />
+            <div className="flex items-center gap-1">
+              {Object.entries(LYRIC_PAPER_THEMES).map(([key, item]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => onUpdateMeta({ lyricPaperTheme: key })}
+                  className={`px-2 py-1 rounded-md text-[10px] font-semibold border ${
+                    meta.lyricPaperTheme === key
                       ? 'bg-zinc-900 text-white border-zinc-900'
                       : 'bg-white text-zinc-700 border-zinc-200'
                   }`}

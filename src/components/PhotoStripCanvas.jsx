@@ -5,8 +5,12 @@ import { FilterOverlay } from './FilterOverlay';
 import {
   InteractiveFrameTop,
   InteractiveFrameBottom,
+  BestCoupleTickerBar,
 } from './InteractiveFrameChrome';
-import { getInteractiveContainerClasses } from '../data/interactiveFrameThemes';
+import {
+  getInteractiveContainerClasses,
+  COUPLE_BOW_THEMES,
+} from '../data/interactiveFrameThemes';
 
 function buildSmoothSvgPath(points, width, height) {
   if (!points || points.length === 0) return '';
@@ -28,7 +32,7 @@ function buildSmoothSvgPath(points, width, height) {
   return d;
 }
 
-function FrameDecorations({ decorType }) {
+function FrameDecorations({ decorType, frameMeta }) {
   if (!decorType) return null;
 
   if (decorType === 'story-of-love') {
@@ -548,6 +552,93 @@ function FrameDecorations({ decorType }) {
     );
   }
 
+  if (decorType === 'best-couple-bows') {
+    const bow = COUPLE_BOW_THEMES[frameMeta?.coupleBowTheme] || COUPLE_BOW_THEMES['red-gingham'];
+    const patId = `gingham-bow-${frameMeta?.coupleBowTheme || 'red-gingham'}`;
+    return (
+      <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+        {/* Top-left delicate dark satin bow pinned to upper hero corner */}
+        <svg className="absolute top-[116px] left-2.5 w-7 h-6 -rotate-12 drop-shadow-xs" viewBox="0 0 48 36" fill="none">
+          <path d="M22 16C14 8 4 7 4 14C4 20 13 21 22 17Z" fill="#71717a" stroke="#18181b" strokeWidth="1.5" />
+          <path d="M26 16C34 8 44 7 44 14C44 20 35 21 26 17Z" fill="#71717a" stroke="#18181b" strokeWidth="1.5" />
+          <path d="M21 18L13 33L19 30L23 20Z" fill="#52525b" stroke="#18181b" strokeWidth="1.3" />
+          <path d="M27 18L35 33L29 30L25 20Z" fill="#52525b" stroke="#18181b" strokeWidth="1.3" />
+          <circle cx="24" cy="16.5" r="3.2" fill="#3f3f46" stroke="#18181b" strokeWidth="1.4" />
+        </svg>
+
+        {/* Top-right delicate dark satin bow pinned to upper hero corner */}
+        <svg className="absolute top-[116px] right-2.5 w-7 h-6 rotate-12 drop-shadow-xs" viewBox="0 0 48 36" fill="none">
+          <path d="M22 16C14 8 4 7 4 14C4 20 13 21 22 17Z" fill="#71717a" stroke="#18181b" strokeWidth="1.5" />
+          <path d="M26 16C34 8 44 7 44 14C44 20 35 21 26 17Z" fill="#71717a" stroke="#18181b" strokeWidth="1.5" />
+          <path d="M21 18L13 33L19 30L23 20Z" fill="#52525b" stroke="#18181b" strokeWidth="1.3" />
+          <path d="M27 18L35 33L29 30L25 20Z" fill="#52525b" stroke="#18181b" strokeWidth="1.3" />
+          <circle cx="24" cy="16.5" r="3.2" fill="#3f3f46" stroke="#18181b" strokeWidth="1.4" />
+        </svg>
+
+        {/* Signature Bottom-Left Gingham Woven Fabric Bow */}
+        <svg className="absolute -bottom-1 -left-1 w-[74px] h-[68px] -rotate-12 drop-shadow-md" viewBox="0 0 110 100" fill="none">
+          <defs>
+            <pattern id={patId} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+              <rect width="10" height="10" fill={bow.base} />
+              {bow.isGingham && (
+                <>
+                  <rect width="5" height="10" fill={bow.stripe} fillOpacity="0.48" />
+                  <rect width="10" height="5" fill={bow.stripe} fillOpacity="0.48" />
+                  <rect width="5" height="5" fill={bow.dark} fillOpacity="0.72" />
+                </>
+              )}
+            </pattern>
+          </defs>
+          {/* Hanging ribbon tails */}
+          <path
+            d="M46 49L14 91L28 87L36 96L53 54Z"
+            fill={`url(#${patId})`}
+            stroke={bow.stroke}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M58 49L86 92L72 87L64 96L52 54Z"
+            fill={`url(#${patId})`}
+            stroke={bow.stroke}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          {/* Left full loop */}
+          <path
+            d="M48 45C36 22 14 14 10 31C6 46 21 56 46 49Z"
+            fill={`url(#${patId})`}
+            stroke={bow.stroke}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          {/* Right full loop */}
+          <path
+            d="M56 45C70 22 93 15 97 32C101 47 84 57 58 49Z"
+            fill={`url(#${patId})`}
+            stroke={bow.stroke}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          {/* Inner fold creases */}
+          <path d="M44 45C32 39 24 38 19 41" stroke={bow.stroke} strokeWidth="1.5" strokeOpacity="0.55" strokeLinecap="round" />
+          <path d="M60 45C72 39 81 38 86 42" stroke={bow.stroke} strokeWidth="1.5" strokeOpacity="0.55" strokeLinecap="round" />
+          {/* Center fabric knot */}
+          <rect
+            x="43"
+            y="38"
+            width="18"
+            height="16"
+            rx="6"
+            fill={`url(#${patId})`}
+            stroke={bow.stroke}
+            strokeWidth="2.2"
+          />
+        </svg>
+      </div>
+    );
+  }
+
   return null;
 }
 
@@ -855,11 +946,26 @@ export function PhotoStripCanvas({
     );
   };
 
+  const formattedDate = new Date().toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  const hasInlineBestCoupleTicker =
+    frame.interactiveType === 'best-couple-news' &&
+    (layout.type === 'bento-1-2' || layout.type === 'bento-1-3');
+
   const renderGridBody = () => {
     if (layout.type === 'bento-1-2') {
       return (
         <div className={`grid grid-cols-2 ${gapClass}`}>
           {renderSlot(0, 'col-span-2 aspect-[16/10]')}
+          {hasInlineBestCoupleTicker && (
+            <div className="col-span-2">
+              <BestCoupleTickerBar meta={frameMeta} formattedDate={formattedDate} />
+            </div>
+          )}
           {renderSlot(1)}
           {renderSlot(2)}
         </div>
@@ -870,6 +976,11 @@ export function PhotoStripCanvas({
       return (
         <div className={`grid grid-cols-3 ${gapClass}`}>
           {renderSlot(0, 'col-span-3 aspect-[16/10]')}
+          {hasInlineBestCoupleTicker && (
+            <div className="col-span-3">
+              <BestCoupleTickerBar meta={frameMeta} formattedDate={formattedDate} />
+            </div>
+          )}
           {renderSlot(1)}
           {renderSlot(2)}
           {renderSlot(3)}
@@ -892,12 +1003,6 @@ export function PhotoStripCanvas({
     );
   };
 
-  const formattedDate = new Date().toLocaleDateString('id-ID', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-
   const hasExtraBottomPad =
     frame.decorType === 'receipt' ||
     frame.decorType === 'concert-vip' ||
@@ -907,7 +1012,7 @@ export function PhotoStripCanvas({
 
   const stripBody = (
     <div
-      className={`relative flex flex-col gap-3 ${
+      className={`relative z-10 flex flex-col gap-3 ${
         frame.hasInnerPlate
           ? 'bg-white/95 p-3 rounded-lg border border-zinc-900/15'
           : ''
@@ -963,7 +1068,7 @@ export function PhotoStripCanvas({
       {/* Footer Stamp or Interactive Frame Bottom Chrome */}
       {frame.interactiveType ? (
         <InteractiveFrameBottom
-          frame={frame}
+          frame={{ ...frame, hasInlineTicker: hasInlineBestCoupleTicker }}
           meta={frameMeta || {}}
           onUpdateMeta={onUpdateFrameMeta}
           formattedDate={formattedDate}
@@ -1022,12 +1127,27 @@ export function PhotoStripCanvas({
         </>
       )}
 
+      {/* Daylight Newsprint Lyric Background Columns */}
+      {frame.interactiveType === 'daylight-news' && !isOverlayExport && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-3 top-20 bottom-14 grid grid-cols-2 gap-3 text-[7px] leading-[1.45] font-serif text-zinc-900/20 overflow-hidden select-none text-justify"
+        >
+          <p>
+            My love was as cruel as the cities I lived in. Everyone looked worse in the light. There are so many lines that I&apos;ve crossed unforgiven. I&apos;ll tell you the truth, but never goodbye. I don&apos;t wanna look at anything else now that I saw you. I don&apos;t wanna think of anything else now that I thought of you. I&apos;ve been sleeping so long in a twenty-year dark night and now I see daylight, I only see daylight.
+          </p>
+          <p>
+            Luck of the draw only draws the unlucky. And so I became the butt of the joke. I wounded the good and I trusted the wicked. Clearing the air, I breathed in the smoke. Maybe you ran with the wolves and refused to settle down. Maybe I&apos;ve stormed out of every single room in this town. Now I see daylight, I only see daylight, golden like daylight.
+          </p>
+        </div>
+      )}
+
       <div className={isOverlayExport ? 'opacity-0 pointer-events-none' : ''}>
         {stripBody}
       </div>
 
       {/* Layered Scrapbook / Collage Frame Overlays (z-20 so they overlap borders authentically) */}
-      <FrameDecorations decorType={frame.decorType} />
+      <FrameDecorations decorType={frame.decorType} frameMeta={frameMeta} />
 
       {/* Draggable Stickers Layer (z-30) */}
       <div className="absolute inset-0 z-30 pointer-events-none overflow-hidden">

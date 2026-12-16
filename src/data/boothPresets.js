@@ -107,6 +107,7 @@ export const GRID_LAYOUTS = [
 
 export const FRAME_CATEGORIES = [
   'Semua',
+  'Spesial',
   'Interaktif',
   'Romance',
   'Fun',
@@ -128,6 +129,49 @@ export const FRAME_THEMES = [
     fontStyle: 'sans',
     patternClass: '',
     isDark: false,
+  },
+
+  // SPESIAL (Edisi Khusus Koran, Lirik & Film)
+  {
+    id: 'special-best-couple',
+    name: 'Best Couple News',
+    category: 'Spesial',
+    swatch: 'linear-gradient(145deg, #f4f0e4 0%, #f4f0e4 62%, #b91c1c 62%, #dc2626 100%)',
+    containerClass: 'border-zinc-900 text-[#18181b]',
+    slotBgClass: 'bg-[#e7e2d3] border-zinc-800',
+    subTextClass: 'text-zinc-600',
+    fontStyle: 'serif',
+    patternClass: 'frame-pattern-newsprint',
+    interactiveType: 'best-couple-news',
+    decorType: 'best-couple-bows',
+    recommendedLayoutId: 'bento-1-2',
+    isDark: false,
+  },
+  {
+    id: 'special-daylight-news',
+    name: 'Daylight Lyric',
+    category: 'Spesial',
+    swatch: 'linear-gradient(135deg, #f5f2e8 0%, #dcd4c0 100%)',
+    containerClass: 'border-zinc-900 text-[#18181b]',
+    slotBgClass: 'bg-[#e8e3d5] border-zinc-800',
+    subTextClass: 'text-zinc-600',
+    fontStyle: 'serif',
+    patternClass: 'frame-pattern-newsprint',
+    interactiveType: 'daylight-news',
+    isDark: false,
+  },
+  {
+    id: 'special-mocha-film',
+    name: 'Mocha Film 35mm',
+    category: 'Spesial',
+    swatch: '#4a2c20',
+    containerClass: 'bg-[#4a2c20] border-[#2e1a12] text-[#f5ebe0]',
+    slotBgClass: 'bg-[#2c1911] border-[#6b4433]',
+    subTextClass: 'text-[#e6ccb2]',
+    fontStyle: 'mono',
+    patternClass: '',
+    isFilmStrip: true,
+    isDark: true,
   },
 
   // INTERAKTIF (Viral Pinterest & Self-Studio)
@@ -1018,6 +1062,23 @@ export const DEFAULT_FRAME_META = {
   idCode: 'SP-2026-08',
   idHoloTheme: 'silver', // 'silver' | 'peach' | 'sky'
   idVerified: true,
+
+  // Spesial: Best Couple Newspaper
+  coupleBrand: 'Snappop',
+  coupleScript: 'Best Couple',
+  coupleHeadline: 'OF THE WEEK',
+  coupleVolume: 'VOL. 2, NO. 2026',
+  coupleEdition: 'SPECIAL EDITION',
+  coupleQuote:
+    'Cinta tidak selalu tentang hal besar, tetapi tentang dua insan yang saling menguatkan saat lemah dan merayakan kebahagiaan bersama.',
+  coupleHandle: '@snappop_studio',
+  coupleBowTheme: 'red-gingham', // 'red-gingham' | 'pink-gingham' | 'navy-gingham' | 'noir-satin'
+
+  // Spesial: Daylight Lyric News
+  lyricTitle: 'DAYLIGHT',
+  lyricArtist: 'Special Edition',
+  lyricVolume: 'Vol. 7 No. 18',
+  lyricPaperTheme: 'cream', // 'cream' | 'white' | 'sepia'
 };
 
 export const DOODLE_COLORS = [

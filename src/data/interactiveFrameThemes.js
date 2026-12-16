@@ -155,12 +155,88 @@ export const HOLO_THEMES = {
   },
 };
 
+export const COUPLE_BOW_THEMES = {
+  'red-gingham': {
+    label: 'Merah Gingham',
+    base: '#fef2f2',
+    stripe: '#dc2626',
+    dark: '#991b1b',
+    stroke: '#7f1d1d',
+    isGingham: true,
+  },
+  'pink-gingham': {
+    label: 'Pink Gingham',
+    base: '#fff1f2',
+    stripe: '#f472b6',
+    dark: '#db2777',
+    stroke: '#9d174d',
+    isGingham: true,
+  },
+  'navy-gingham': {
+    label: 'Navy Classic',
+    base: '#eff6ff',
+    stripe: '#2563eb',
+    dark: '#1e3a8a',
+    stroke: '#172554',
+    isGingham: true,
+  },
+  'noir-satin': {
+    label: 'Hitam Satin',
+    base: '#27272a',
+    stripe: '#18181b',
+    dark: '#09090b',
+    stroke: '#09090b',
+    isGingham: false,
+  },
+};
+
+export const LYRIC_PAPER_THEMES = {
+  cream: {
+    label: 'Koran Krem',
+    container: 'border-zinc-900 text-[#18181b]',
+    pattern: 'frame-pattern-newsprint',
+    subText: 'text-zinc-600',
+    rule: 'border-zinc-900',
+  },
+  white: {
+    label: 'Putih Bersih',
+    container: 'bg-[#fbfbf9] border-zinc-900 text-[#18181b]',
+    pattern: '',
+    subText: 'text-zinc-500',
+    rule: 'border-zinc-900',
+  },
+  sepia: {
+    label: 'Vintage Sepia',
+    container: 'border-[#3f2e21] text-[#291d14]',
+    pattern: 'frame-pattern-newsprint-sepia',
+    subText: 'text-[#6c5340]',
+    rule: 'border-[#3f2e21]',
+  },
+};
+
 export function getInteractiveContainerClasses(frame, meta) {
   if (!frame?.interactiveType) {
     return {
       containerClass: frame.containerClass,
       patternClass: frame.patternClass,
       isDark: frame.isDark,
+    };
+  }
+
+  if (frame.interactiveType === 'best-couple-news') {
+    return {
+      containerClass: 'border-zinc-900 text-[#18181b]',
+      patternClass: 'frame-pattern-newsprint',
+      isDark: false,
+    };
+  }
+
+  if (frame.interactiveType === 'daylight-news') {
+    const t = LYRIC_PAPER_THEMES[meta.lyricPaperTheme] || LYRIC_PAPER_THEMES.cream;
+    return {
+      containerClass: t.container,
+      patternClass: t.pattern,
+      isDark: false,
     };
   }
 
