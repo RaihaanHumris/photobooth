@@ -228,6 +228,15 @@ body {
     );
 }
 
+/* Clean horizontal rails without chunky OS scrollbars */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-camera-flash {
     animation: none;

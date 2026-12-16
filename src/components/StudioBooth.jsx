@@ -494,6 +494,33 @@ export function StudioBooth({
     }
   };
 
+  const shutterActionRef = useRef(handleMainShutter);
+  useEffect(() => {
+    shutterActionRef.current = handleMainShutter;
+  });
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.code !== 'Space' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = e.target?.tagName;
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        tag === 'BUTTON' ||
+        e.target?.isContentEditable
+      ) {
+        return;
+      }
+      if (cameraError || isCapturing) return;
+      if (filledCountForMe >= maxSlotsForMe && targetSlotIndex === null) return;
+      e.preventDefault();
+      shutterActionRef.current();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [cameraError, isCapturing, filledCountForMe, maxSlotsForMe, targetSlotIndex]);
+
   const handleResetSession = () => {
     if (timerRef.current) clearInterval(timerRef.current);
     if (nextShotTimeoutRef.current) clearTimeout(nextShotTimeoutRef.current);
@@ -966,7 +993,7 @@ export function StudioBooth({
               {selectedLayout.name} · {selectedLayout.slots} foto
             </span>
           </div>
-          <div className="flex overflow-x-auto gap-2 pb-1 snap-x sm:grid sm:grid-cols-4 lg:grid-cols-8 sm:overflow-visible sm:pb-0">
+          <div className="flex overflow-x-auto no-scrollbar gap-2 pb-1 snap-x sm:grid sm:grid-cols-4 lg:grid-cols-8 sm:overflow-visible sm:pb-0">
             {GRID_LAYOUTS.map((layout) => {
               const isSelected = selectedLayout.id === layout.id;
               const disabledInDual = studioMode === 'dual' && !layout.supportsDual;
@@ -1081,24 +1108,31 @@ export function StudioBooth({
         <div
           className={`${
             mobileTab === 'camera' ? 'flex' : 'hidden lg:flex'
-          } lg:col-span-7 flex-col gap-4 sm:gap-5`}
+          } lg:col-span-7 lg:sticky lg:top-20 flex-col gap-4 sm:gap-5`}
         >
           {/* Camera Viewfinder Card */}
           <div className="bg-white border border-zinc-200 rounded-2xl p-3.5 sm:p-5 flex flex-col gap-3 sm:gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-zinc-600">
-              <div className="flex items-center gap-2 font-medium">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-medium">
                 <span className="font-semibold text-zinc-900">Layar Kamera</span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono tabular-nums">
                   {filledCountForMe}/{maxSlotsForMe} terisi
                 </span>
-                {targetSlotIndex !== null && (
+                {targetSlotIndex !== null ? (
                   <>
                     <span aria-hidden="true">·</span>
                     <span className="font-semibold text-rose-600">
                       Ulang slot #{targetSlotIndex + 1}
                     </span>
                   </>
+                ) : (
+                  !cameraError &&
+                  filledCountForMe < maxSlotsForMe && (
+                    <span className="hidden lg:inline text-[11px] text-zinc-400">
+                      · Spasi untuk jepret
+                    </span>
+                  )
                 )}
               </div>
 
@@ -1416,13 +1450,13 @@ export function StudioBooth({
               </span>
             </div>
 
-            <div className="flex items-center gap-1 overflow-x-auto pb-1">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
               {FILTER_CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setFilterCategory(cat)}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     filterCategory === cat
                       ? 'bg-zinc-900 text-white'
                       : 'bg-zinc-100 text-zinc-600 hover:text-zinc-900'
@@ -1433,7 +1467,7 @@ export function StudioBooth({
               ))}
             </div>
 
-            <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2 max-h-[220px] overflow-y-auto pr-1">
+            <div className="flex overflow-x-auto snap-x no-scrollbar gap-2 pb-1 sm:grid sm:grid-cols-5 md:grid-cols-6 sm:max-h-[220px] sm:overflow-y-auto sm:pr-1 sm:pb-0">
               {FILTERS.filter((f) => {
                 if (filterCategory === 'Semua') return true;
                 if (filterCategory === 'Trending') return Boolean(f.isTrending);
@@ -1446,7 +1480,7 @@ export function StudioBooth({
                     type="button"
                     onClick={() => setSelectedFilter(filter)}
                     title={filter.tagline ? `${filter.name} — ${filter.tagline}` : filter.name}
-                    className={`relative flex flex-col items-center gap-1.5 p-2 rounded-xl border text-center transition-all ${
+                    className={`relative min-w-[82px] shrink-0 snap-start sm:min-w-0 flex flex-col items-center gap-1.5 p-2 rounded-xl border text-center transition-all ${
                       active
                         ? 'border-zinc-900 bg-[#ffe169]/30 text-zinc-900'
                         : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400'
@@ -1537,13 +1571,13 @@ export function StudioBooth({
             {/* TAB 1: FRAME & STYLE */}
             {inspectorTab === 'frame' && (
               <div className="flex flex-col gap-3.5">
-                <div className="flex items-center gap-1 overflow-x-auto pb-1">
+                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
                   {FRAME_CATEGORIES.map((cat) => (
                     <button
                       key={cat}
                       type="button"
                       onClick={() => setFrameCategory(cat)}
-                      className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                         frameCategory === cat
                           ? 'bg-zinc-900 text-white'
                           : 'bg-zinc-100 text-zinc-600 hover:text-zinc-900'
@@ -1657,13 +1691,13 @@ export function StudioBooth({
             {/* TAB 2: INTERACTIVE STICKER PACKS */}
             {inspectorTab === 'sticker' && (
               <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-1 overflow-x-auto pb-1">
+                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
                   {STICKER_CATEGORIES.map((cat) => (
                     <button
                       key={cat}
                       type="button"
                       onClick={() => setStickerCategory(cat)}
-                      className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                         stickerCategory === cat
                           ? 'bg-zinc-900 text-white'
                           : 'bg-zinc-100 text-zinc-600 hover:text-zinc-900'

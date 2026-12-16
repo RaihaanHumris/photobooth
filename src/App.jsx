@@ -3,10 +3,16 @@ import {
   ArrowRight,
   Camera,
   Download,
-  Menu,
-  Trash2,
-  X,
+  Home,
+  Images,
+  Info,
+  LayoutGrid,
   Maximize2,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  Users,
+  X,
 } from 'lucide-react';
 import { GRID_LAYOUTS, FRAME_CATEGORIES, FRAME_THEMES } from './data/boothPresets';
 import { GridLayoutPreview } from './components/GridLayoutPreview';
@@ -43,7 +49,6 @@ const CURATED_INSPIRATIONS = [
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState('beranda');
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const [selectedLayout, setSelectedLayout] = useState(GRID_LAYOUTS[0]);
   const [selectedFrame, setSelectedFrame] = useState(FRAME_THEMES[0]);
@@ -80,6 +85,11 @@ export default function App() {
     if (lightboxItem?.id === id) setLightboxItem(null);
   };
 
+  const navigateTo = (pageId) => {
+    setCurrentPage(pageId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const launchStudioWith = (layout, frame) => {
     if (layout) {
       setSelectedLayout(layout);
@@ -88,42 +98,38 @@ export default function App() {
       if (rec) setSelectedLayout(rec);
     }
     if (frame) setSelectedFrame(frame);
-    setCurrentPage('booth');
-    setIsMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateTo('booth');
   };
 
   const navItems = [
-    { id: 'beranda', label: 'Beranda' },
-    { id: 'booth', label: 'Studio' },
-    { id: 'frame', label: 'Grid & Bingkai' },
-    { id: 'galeri', label: 'Galeri' },
+    { id: 'beranda', label: 'Beranda', shortLabel: 'Beranda', icon: Home },
+    { id: 'booth', label: 'Studio', shortLabel: 'Studio', icon: Camera },
+    { id: 'frame', label: 'Grid & Bingkai', shortLabel: 'Bingkai', icon: LayoutGrid },
+    { id: 'galeri', label: 'Galeri', shortLabel: 'Galeri', icon: Images },
+    { id: 'tentang', label: 'Tentang', shortLabel: 'Tentang', icon: Info },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#faf9f6] text-[#18181b] overflow-x-clip">
+    <div className="min-h-screen flex flex-col justify-between bg-[#faf9f6] text-[#18181b] overflow-x-clip pb-16 md:pb-0">
       {/* ================= TOP NAVIGATION (3-ZONE CONTRACT) ================= */}
-      <header className="sticky top-0 z-50 w-full bg-[#faf9f6]/95 backdrop-blur-sm border-b border-zinc-200">
+      <header className="sticky top-0 z-50 w-full bg-[#faf9f6]/95 backdrop-blur-md border-b border-zinc-200">
         <div className="max-w-[1380px] mx-auto h-14 sm:h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
-            onClick={() => {
-              setCurrentPage('beranda');
-              setIsMobileMenuOpen(false);
-            }}
+            onClick={() => navigateTo('beranda')}
             className="font-serif text-lg sm:text-2xl font-semibold tracking-tight text-zinc-900 whitespace-nowrap shrink-0"
           >
             SnapPop Studio
           </button>
 
-          {/* Zone 2: Clean Single-Line Nav Links */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
+          {/* Zone 2: Clean Single-Line Nav Links (Desktop) */}
+          <nav className="hidden md:flex items-center gap-7 lg:gap-8 text-sm font-medium">
             {navItems.map((nav) => (
               <button
                 key={nav.id}
                 type="button"
-                onClick={() => setCurrentPage(nav.id)}
+                onClick={() => navigateTo(nav.id)}
                 className={`whitespace-nowrap shrink-0 transition-colors py-1 border-b-2 ${
                   currentPage === nav.id
                     ? 'text-zinc-900 font-semibold border-zinc-900'
@@ -135,52 +141,50 @@ export default function App() {
             ))}
           </nav>
 
-          {/* Zone 3: 1 Primary CTA + Mobile Menu Trigger */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Zone 3: 1 Primary CTA */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => launchStudioWith(null, null)}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
             >
               <Camera className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span className="sm:hidden">Studio</span>
+              <span className="sm:hidden">Mulai Foto</span>
               <span className="hidden sm:inline">Buka Studio</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              aria-label="Menu navigasi"
-              className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg border border-zinc-200 bg-white text-zinc-900"
-            >
-              {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Mobile Drawer */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden bg-white border-t border-zinc-200 px-4 py-3 flex flex-col gap-1.5 shadow-sm">
-            {navItems.map((nav) => (
+      {/* ================= MOBILE THUMB-FRIENDLY BOTTOM NAVIGATION ================= */}
+      <nav
+        aria-label="Navigasi utama mobile"
+        className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-zinc-200 px-2 pt-1.5 pb-2 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]"
+      >
+        <div className="grid grid-cols-5 gap-1">
+          {navItems.map((nav) => {
+            const Icon = nav.icon;
+            const active = currentPage === nav.id;
+            return (
               <button
                 key={nav.id}
                 type="button"
-                onClick={() => {
-                  setCurrentPage(nav.id);
-                  setIsMobileMenuOpen(false);
-                }}
-                className={`text-left px-3 py-2.5 rounded-lg text-sm font-semibold ${
-                  currentPage === nav.id
+                onClick={() => navigateTo(nav.id)}
+                className={`flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-colors ${
+                  active
                     ? 'bg-zinc-900 text-white'
-                    : 'text-zinc-700 hover:bg-zinc-100'
+                    : 'text-zinc-500 hover:text-zinc-900'
                 }`}
               >
-                {nav.label}
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="text-[10px] font-semibold leading-none whitespace-nowrap">
+                  {nav.shortLabel}
+                </span>
               </button>
-            ))}
-          </div>
-        )}
-      </header>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* ================= MAIN VIEWPORT ================= */}
       <main className="flex-1 w-full">
@@ -362,6 +366,37 @@ export default function App() {
                 </div>
               </div>
             </section>
+
+            {/* Compact About & Creator Spotlight on Home */}
+            <section className="bg-white border border-zinc-200 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="flex items-start sm:items-center gap-4">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-zinc-900 text-[#ffe169] font-serif text-lg sm:text-xl font-semibold flex items-center justify-center shrink-0">
+                  RH
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-medium text-zinc-500">
+                    Tentang Website &amp; Pembuat
+                  </span>
+                  <h2 className="font-serif text-xl sm:text-2xl font-normal tracking-tight text-zinc-900">
+                    Dibuat oleh Raihaan Humris
+                  </h2>
+                  <p className="text-xs sm:text-sm text-zinc-600 max-w-2xl leading-relaxed">
+                    SnapPop Studio dirancang sebagai bilik foto digital ringan langsung dari
+                    browser—bisa foto sendiri atau bareng teman, menghias strip dengan bingkai
+                    spesial, filter trendi, dan coretan bebas secara privat tanpa perlu install
+                    aplikasi.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigateTo('tentang')}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#faf9f6] border border-zinc-300 hover:border-zinc-900 text-zinc-900 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              >
+                Tentang Aplikasi
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </section>
           </div>
         )}
 
@@ -414,15 +449,15 @@ export default function App() {
             </section>
 
             <section className="flex flex-col gap-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold text-zinc-900">Tema Bingkai &amp; Pola</h2>
-                <div className="flex items-center gap-1 overflow-x-auto pb-1">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
                   {FRAME_CATEGORIES.map((cat) => (
                     <button
                       key={cat}
                       type="button"
                       onClick={() => setCatalogFrameCategory(cat)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                         catalogFrameCategory === cat
                           ? 'bg-zinc-900 text-white'
                           : 'bg-white border border-zinc-200 text-zinc-600 hover:text-zinc-900'
@@ -434,7 +469,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                 {FRAME_THEMES.filter(
                   (f) => catalogFrameCategory === 'Semua' || f.category === catalogFrameCategory
                 ).map((frame) => (
@@ -604,11 +639,11 @@ export default function App() {
             </div>
 
             {savedStrips.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
                 {savedStrips.map((item) => (
                   <div
                     key={item.id}
-                    className="bg-white border border-zinc-200 rounded-2xl p-4 flex flex-col gap-3"
+                    className="bg-white border border-zinc-200 rounded-2xl p-3 sm:p-4 flex flex-col gap-2.5 sm:gap-3"
                   >
                     <button
                       type="button"
@@ -618,9 +653,9 @@ export default function App() {
                       <img
                         src={item.dataUrl}
                         alt={item.title}
-                        className="w-full h-full object-contain p-2"
+                        className="w-full h-full object-contain p-1.5 sm:p-2"
                       />
-                      <span className="absolute bottom-2 right-2 p-1.5 rounded-lg bg-white/90 text-zinc-900 opacity-0 group-hover:opacity-100 transition-opacity border border-zinc-200">
+                      <span className="absolute bottom-2 right-2 p-1.5 rounded-lg bg-white/90 text-zinc-900 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity border border-zinc-200">
                         <Maximize2 className="w-3.5 h-3.5" />
                       </span>
                     </button>
@@ -711,6 +746,118 @@ export default function App() {
             </section>
           </div>
         )}
+
+        {/* PAGE 5: TENTANG APLIKASI & PEMBUAT */}
+        {currentPage === 'tentang' && (
+          <div className="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 flex flex-col gap-10 sm:gap-14">
+            {/* Editorial Intro */}
+            <section className="flex flex-col gap-3 max-w-3xl">
+              <p className="text-xs font-medium text-zinc-500">
+                Tentang SnapPop Studio · Bilik Foto Digital
+              </p>
+              <h1 className="font-serif text-3xl sm:text-5xl font-normal tracking-tight text-zinc-900 leading-[1.1] [text-wrap:balance]">
+                Self-photo studio kekinian yang bisa dibuka{' '}
+                <em className="italic font-normal text-zinc-700">kapan saja dari browser.</em>
+              </h1>
+              <p className="text-sm sm:text-base text-zinc-600 leading-relaxed pt-1">
+                SnapPop Studio adalah aplikasi web photobooth &amp; editor photo strip interaktif.
+                Pengguna bisa langsung berfoto dengan kamera depan atau belakang, memilih 8 format
+                grid, mencoba 25 filter trendi, memakai bingkai edisi <strong>Spesial</strong> &amp;{' '}
+                <strong>Interaktif</strong>, menambahkan stiker serta coretan tangan bebas, hingga
+                berfoto jarak jauh bersama teman dari perangkat berbeda.
+              </p>
+            </section>
+
+            {/* Creator Spotlight: Raihaan Humris */}
+            <section className="bg-white border border-zinc-200 rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+              <div className="lg:col-span-4 flex flex-col items-start gap-4">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-zinc-900 text-[#ffe169] font-serif text-3xl sm:text-4xl font-semibold flex items-center justify-center tracking-tight shadow-xs">
+                  RH
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-xs font-mono uppercase tracking-wider text-zinc-500">
+                    Kreator &amp; Pengembang
+                  </span>
+                  <h2 className="font-serif text-2xl sm:text-3xl font-medium tracking-tight text-zinc-900">
+                    Raihaan Humris
+                  </h2>
+                  <span className="text-xs sm:text-sm text-zinc-500">
+                    Pembuat SnapPop Studio
+                  </span>
+                </div>
+              </div>
+
+              <div className="lg:col-span-8 flex flex-col gap-4 border-t lg:border-t-0 lg:border-l border-zinc-200 pt-6 lg:pt-0 lg:pl-10">
+                <p className="text-sm sm:text-base text-zinc-700 leading-relaxed">
+                  Halo! Saya <strong>Raihaan Humris</strong>, pembuat di balik{' '}
+                  <strong>SnapPop Studio</strong>. Website ini saya bangun untuk menghadirkan
+                  pengalaman bilik foto ala self-studio yang estetik, interaktif, dan mudah diakses
+                  oleh siapa saja—baik lewat HP maupun laptop—tanpa ribet install aplikasi atau
+                  daftar akun.
+                </p>
+                <p className="text-sm text-zinc-600 leading-relaxed">
+                  Mulai dari momen santai bersama sahabat, foto bareng pasangan, hingga kenang-kenangan
+                  jarak jauh lewat mode kamera berdua, setiap detail bingkai dan filter dirancang
+                  agar hasil foto langsung siap dibagikan ke media sosial atau dicetak ukuran 4R.
+                </p>
+                <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => launchStudioWith(null, null)}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-sm font-semibold transition-colors"
+                  >
+                    <Camera className="w-4 h-4" />
+                    Coba Studio Sekarang
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('frame')}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#ffe169] border border-zinc-900 text-zinc-900 text-xs sm:text-sm font-semibold hover:brightness-95 transition-all"
+                  >
+                    Jelajahi Bingkai Spesial
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* 3 Core Highlights of the Web App */}
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+              <div className="bg-white border border-zinc-200 rounded-2xl p-6 flex flex-col gap-2.5">
+                <Sparkles className="w-5 h-5 text-zinc-900" />
+                <h3 className="text-base font-semibold text-zinc-900">
+                  Kreatif &amp; Interaktif
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                  Dilengkapi bingkai viral yang bisa diedit teks &amp; warnanya, 25 filter kekinian,
+                  puluhan stiker seret-lepas, dan pena coret bebas langsung di atas strip foto.
+                </p>
+              </div>
+
+              <div className="bg-white border border-zinc-200 rounded-2xl p-6 flex flex-col gap-2.5">
+                <Users className="w-5 h-5 text-zinc-900" />
+                <h3 className="text-base font-semibold text-zinc-900">
+                  Sendiri atau Bareng Teman
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                  Mendukung mode solo maupun kamera berdua secara real-time dari perangkat berbeda,
+                  lengkap dengan panduan pose otomatis dan ekspor PNG, Live GIF, serta cetak 4R.
+                </p>
+              </div>
+
+              <div className="bg-white border border-zinc-200 rounded-2xl p-6 flex flex-col gap-2.5">
+                <ShieldCheck className="w-5 h-5 text-zinc-900" />
+                <h3 className="text-base font-semibold text-zinc-900">
+                  Privat di Browser Kamu
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                  Semua pemrosesan foto, filter, dan penyimpanan Galeri berjalan lokal di perangkat
+                  pengguna sehingga foto tetap aman dan cepat tanpa perlu unggah ke server.
+                </p>
+              </div>
+            </section>
+          </div>
+        )}
       </main>
 
       {/* ================= LIGHTBOX MODAL ================= */}
@@ -761,22 +908,21 @@ export default function App() {
               Bilik foto digital buat simpan momen bareng teman.
             </span>
           </div>
-          <div className="flex items-center gap-6 text-xs font-medium text-zinc-600">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-zinc-600">
             {navItems.map((nav) => (
               <button
                 key={nav.id}
                 type="button"
-                onClick={() => {
-                  setCurrentPage(nav.id);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+                onClick={() => navigateTo(nav.id)}
                 className="hover:text-zinc-900"
               >
                 {nav.label}
               </button>
             ))}
           </div>
-          <span className="text-xs text-zinc-400">© 2026 SnapPop Studio</span>
+          <span className="text-xs text-zinc-500">
+            Dibuat oleh <strong className="font-semibold text-zinc-800">Raihaan Humris</strong> · © 2026
+          </span>
         </div>
       </footer>
     </div>
