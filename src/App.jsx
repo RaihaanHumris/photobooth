@@ -541,6 +541,11 @@ export default function App() {
                           DAYLIGHT
                         </span>
                       )}
+                      {frame.interactiveType === 'autumn-collage' && (
+                        <span className="pointer-events-none absolute bottom-1.5 inset-x-2 bg-[#fbf8f1] text-[#231912] px-1 py-0.5 rounded-2xs text-[7.5px] font-serif italic font-semibold truncate text-center shadow-xs">
+                          She&apos;s from heaven ☆
+                        </span>
+                      )}
                       {frame.id === 'special-mocha-film' && (
                         <span className="pointer-events-none absolute bottom-1.5 right-2 text-[7.5px] font-mono text-[#e6ccb2] font-bold">
                           35MM · MOCHA

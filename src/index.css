@@ -202,6 +202,32 @@ body {
   background-size: 12px 12px, 100% 100%;
 }
 
+.frame-pattern-tweed-mat {
+  background-color: #dfd6c7;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(62, 36, 22, 0.82) 0px,
+      rgba(62, 36, 22, 0.82) 7px,
+      transparent 7px,
+      transparent 16px
+    ),
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 250, 240, 0.58) 0px,
+      rgba(255, 250, 240, 0.58) 2px,
+      transparent 2px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(94, 58, 38, 0.35) 0px,
+      rgba(94, 58, 38, 0.35) 2px,
+      transparent 2px,
+      transparent 6px
+    );
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-camera-flash {
     animation: none;

@@ -10,6 +10,7 @@ import {
 import {
   getInteractiveContainerClasses,
   COUPLE_BOW_THEMES,
+  AUTUMN_COLLAGE_THEMES,
 } from '../data/interactiveFrameThemes';
 
 function buildSmoothSvgPath(points, width, height) {
@@ -639,6 +640,197 @@ function FrameDecorations({ decorType, frameMeta }) {
     );
   }
 
+  if (decorType === 'autumn-collage') {
+    const quoteText = frameMeta?.collageQuote || "She's from heaven";
+    const ticketText = frameMeta?.collageTicket || 'Ticket To Anywhere';
+    return (
+      <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+        {/* Top-Center Brown Penco Clampy Binder Clip */}
+        <svg className="absolute top-[22px] left-1/2 -translate-x-1/2 w-[74px] h-[54px] drop-shadow-md" viewBox="0 0 110 80" fill="none">
+          <path
+            d="M44 8C44 4 47 2 55 2C63 2 66 4 66 8V38H44V8Z"
+            fill="#4e3022"
+            stroke="#24130c"
+            strokeWidth="2.2"
+          />
+          <rect x="49" y="9" width="12" height="10" rx="5" fill="#2c1911" />
+          <path
+            d="M14 40C14 35 18 33 24 33H86C92 33 96 35 96 40V58C96 63 92 65 86 65H24C18 65 14 63 14 58V40Z"
+            fill="#472b1e"
+            stroke="#24130c"
+            strokeWidth="2.2"
+          />
+          <path d="M22 46H88" stroke="#6d4836" strokeWidth="1.2" strokeOpacity="0.6" />
+          <polygon points="55,40 71,49 55,58 39,49" fill="#f3ead8" fillOpacity="0.88" />
+          <text x="55" y="51.5" textAnchor="middle" fill="#2b170e" fontSize="6.5" fontWeight="800" fontFamily="monospace">
+            CLAMPY
+          </text>
+          <text x="27" y="51.5" textAnchor="middle" fill="#e6d7c3" fontSize="4.2" fontFamily="monospace" opacity="0.8">
+            BINDING
+          </text>
+          <text x="83" y="51.5" textAnchor="middle" fill="#e6d7c3" fontSize="4.2" fontFamily="monospace" opacity="0.8">
+            PLA-CLIP
+          </text>
+        </svg>
+
+        {/* Top-Left Double Dried Blood-Orange Slices */}
+        <svg className="absolute top-[30px] left-3 w-16 h-12 drop-shadow-sm" viewBox="0 0 96 68" fill="none">
+          {/* Back orange slice */}
+          <g transform="translate(26, 2)">
+            <circle cx="28" cy="28" r="24" fill="#d97736" stroke="#f7ebd8" strokeWidth="2.4" />
+            <circle cx="28" cy="28" r="19" fill="#b44324" />
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+              <line
+                key={deg}
+                x1="28"
+                y1="28"
+                x2={28 + Math.cos((deg * Math.PI) / 180) * 18}
+                y2={28 + Math.sin((deg * Math.PI) / 180) * 18}
+                stroke="#f5e1c8"
+                strokeWidth="1.5"
+              />
+            ))}
+            <circle cx="28" cy="28" r="3" fill="#f5e1c8" />
+          </g>
+          {/* Front orange slice */}
+          <g transform="translate(2, 12)">
+            <circle cx="26" cy="26" r="22" fill="#c95b2a" stroke="#f8efe0" strokeWidth="2.6" />
+            <circle cx="26" cy="26" r="17.5" fill="#9a2f1d" />
+            {[15, 60, 105, 150, 195, 240, 285, 330].map((deg) => (
+              <line
+                key={deg}
+                x1="26"
+                y1="26"
+                x2={26 + Math.cos((deg * Math.PI) / 180) * 17}
+                y2={26 + Math.sin((deg * Math.PI) / 180) * 17}
+                stroke="#f6e6d0"
+                strokeWidth="1.5"
+              />
+            ))}
+            <circle cx="26" cy="26" r="2.8" fill="#f6e6d0" />
+          </g>
+        </svg>
+
+        {/* Top-Right Sealed Love Letter Envelope */}
+        <svg className="absolute top-[46px] right-2.5 w-14 h-11 rotate-[26deg] drop-shadow-md" viewBox="0 0 84 56" fill="none">
+          <rect x="4" y="4" width="76" height="48" rx="3" fill="#f2ece1" stroke="#c8beac" strokeWidth="1.5" />
+          <path d="M4 6L42 32L80 6" stroke="#d1c7b7" strokeWidth="1.8" fill="#ebe3d5" />
+          <path d="M4 50L30 28M80 50L54 28" stroke="#d8cfc0" strokeWidth="1.3" />
+          <path
+            d="M42 37C42 37 33 31.5 33 26.8C33 24 35.2 22 37.8 22C39.6 22 41.2 23 42 24.4C42.8 23 44.4 22 46.2 22C48.8 22 51 24 51 26.8C51 31.5 42 37 42 37Z"
+            fill="#c8281e"
+          />
+        </svg>
+
+        {/* Upper-Left Stacked Origami Kraft Stars */}
+        <svg className="absolute top-[24%] left-3 w-11 h-11 -rotate-12 drop-shadow-sm" viewBox="0 0 64 64" fill="none">
+          <polygon points="32,4 40,22 60,24 44,37 49,57 32,46 15,57 20,37 4,24 24,22" fill="#cbb089" stroke="#8a6c44" strokeWidth="1.4" />
+          <polygon points="32,4 32,32 40,22" fill="#e2cda8" />
+          <polygon points="32,32 60,24 44,37" fill="#b4956b" />
+          <polygon points="32,32 49,57 32,46" fill="#9c7e56" />
+          <polygon points="32,32 15,57 20,37" fill="#d9c198" />
+          <polygon points="32,32 4,24 24,22" fill="#e4d0ad" />
+        </svg>
+        <svg className="absolute top-[33%] left-2.5 w-12 h-12 rotate-6 drop-shadow-sm" viewBox="0 0 64 64" fill="none">
+          <polygon points="32,4 40,22 60,24 44,37 49,57 32,46 15,57 20,37 4,24 24,22" fill="#c7ab82" stroke="#856841" strokeWidth="1.4" />
+          <polygon points="32,4 32,32 40,22" fill="#e4d1ae" />
+          <polygon points="32,32 60,24 44,37" fill="#b19167" />
+          <polygon points="32,32 49,57 32,46" fill="#987a52" />
+          <polygon points="32,32 15,57 20,37" fill="#d8bf95" />
+          <polygon points="32,32 4,24 24,22" fill="#e5d2b0" />
+        </svg>
+
+        {/* Mid-Right Dark Vintage 4-Hole Wooden Button */}
+        <svg className="absolute top-[35%] right-2 w-10 h-10 drop-shadow-md" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="27" fill="#3b2f28" stroke="#1e1713" strokeWidth="2.4" />
+          <circle cx="32" cy="32" r="20" fill="#2c221d" stroke="#5e4c41" strokeWidth="1.5" />
+          <circle cx="26" cy="26" r="2.7" fill="#140e0b" />
+          <circle cx="38" cy="26" r="2.7" fill="#140e0b" />
+          <circle cx="26" cy="38" r="2.7" fill="#140e0b" />
+          <circle cx="38" cy="38" r="2.7" fill="#140e0b" />
+          <path d="M26 26L38 38M38 26L26 38" stroke="#8c7a6b" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+
+        {/* Lower-Mid-Right Pressed Vintage Dried Hibiscus Flower */}
+        <svg className="absolute top-[55%] right-1.5 w-14 h-14 rotate-12 drop-shadow-sm" viewBox="0 0 80 80" fill="none">
+          <g opacity="0.95">
+            <ellipse cx="40" cy="22" rx="14" ry="18" fill="#8b736c" stroke="#594641" strokeWidth="1.2" />
+            <ellipse cx="58" cy="35" rx="14" ry="18" transform="rotate(72 58 35)" fill="#7d6761" stroke="#52403c" strokeWidth="1.2" />
+            <ellipse cx="51" cy="56" rx="14" ry="18" transform="rotate(144 51 56)" fill="#967f75" stroke="#594641" strokeWidth="1.2" />
+            <ellipse cx="29" cy="56" rx="14" ry="18" transform="rotate(216 29 56)" fill="#846d66" stroke="#52403c" strokeWidth="1.2" />
+            <ellipse cx="22" cy="35" rx="14" ry="18" transform="rotate(288 22 35)" fill="#9a8379" stroke="#594641" strokeWidth="1.2" />
+            <circle cx="40" cy="40" r="8" fill="#5b3428" />
+            <circle cx="40" cy="40" r="3.5" fill="#d4a359" />
+          </g>
+        </svg>
+
+        {/* Lower-Left Vintage "Ticket To Anywhere" Stub */}
+        <div className="absolute top-[58%] left-1.5 rotate-[14deg] bg-[#d6ccb7] text-[#2b2118] border border-[#7c6d56] px-2 py-1 shadow-sm flex items-center gap-1.5">
+          <div className="flex flex-col leading-tight border-r border-dashed border-[#7c6d56] pr-1.5">
+            <span className="font-serif text-[7.5px] font-bold tracking-tight whitespace-nowrap">
+              {ticketText}
+            </span>
+          </div>
+          <span className="font-mono text-[6px] tracking-widest [writing-mode:vertical-rl] opacity-80">
+            146017
+          </span>
+        </div>
+
+        {/* Bottom Vintage Torn Book-Page Strip + "She's from heaven" Cutout */}
+        <div className="absolute bottom-[50px] left-[28%] right-[12%] bg-[#efe7d6] border-y border-[#c7baa0] px-2 py-1.5 shadow-sm overflow-hidden">
+          <p className="font-serif text-[5.5px] leading-[1.28] text-[#5e5141]/75 text-justify select-none">
+            The setting sun is reflected from the windows of the almshouse as brightly as from the rich man&apos;s abode; the snow melts before its door as early in the spring. A quiet mind may live as contentedly there, and have as cheery thoughts.
+          </p>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="bg-[#fbf8f1] text-[#231912] px-2.5 py-0.5 shadow-xs font-serif italic text-[9.5px] font-medium tracking-wide border border-[#e3d9c5]">
+              {quoteText}
+            </span>
+          </div>
+        </div>
+
+        {/* Bottom-Left Brown & Cream Plaid Fabric Bow */}
+        <svg className="absolute bottom-[54px] left-[10%] w-20 h-12 -rotate-6 drop-shadow-md" viewBox="0 0 120 72" fill="none">
+          <defs>
+            <pattern id="autumn-plaid-bow" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect width="8" height="8" fill="#efe7d8" />
+              <rect width="4" height="8" fill="#4e3726" fillOpacity="0.6" />
+              <rect width="8" height="4" fill="#4e3726" fillOpacity="0.6" />
+              <rect width="4" height="4" fill="#2c1d12" fillOpacity="0.85" />
+            </pattern>
+          </defs>
+          {/* Ribbon tails */}
+          <path d="M52 38L16 44L14 34L50 31Z" fill="url(#autumn-plaid-bow)" stroke="#24160d" strokeWidth="1.6" />
+          <path d="M62 38L108 32L106 23L62 30Z" fill="url(#autumn-plaid-bow)" stroke="#24160d" strokeWidth="1.6" />
+          {/* Vertical loops */}
+          <path d="M52 32L44 7L54 4L60 31Z" fill="url(#autumn-plaid-bow)" stroke="#24160d" strokeWidth="1.6" />
+          <path d="M54 38L52 67L62 67L62 38Z" fill="url(#autumn-plaid-bow)" stroke="#24160d" strokeWidth="1.6" />
+          <path d="M62 34L84 14L91 21L65 38Z" fill="url(#autumn-plaid-bow)" stroke="#24160d" strokeWidth="1.6" />
+          {/* Knot */}
+          <rect x="50" y="29" width="14" height="11" rx="3" fill="url(#autumn-plaid-bow)" stroke="#24160d" strokeWidth="1.8" />
+        </svg>
+
+        {/* Bottom-Right Glossy Red Apple with Carved Cream Heart */}
+        <svg className="absolute bottom-[56px] right-2.5 w-12 h-12 rotate-6 drop-shadow-md" viewBox="0 0 64 64" fill="none">
+          <path
+            d="M32 16C26 11 13 13 11 26C9 39 19 56 29 56C31.5 56 32.5 54.5 34 54.5C35.5 54.5 36.8 56 39 56C49 56 57 40 55 26C53 13 40 11 32 16Z"
+            fill="#9b111e"
+            stroke="#5c0810"
+            strokeWidth="1.8"
+          />
+          <ellipse cx="22" cy="24" rx="4" ry="7" transform="rotate(-20 22 24)" fill="#dc2626" fillOpacity="0.45" />
+          <path d="M32 16C32 11 34 7 37 5" stroke="#4a2e1b" strokeWidth="2.4" strokeLinecap="round" />
+          {/* Carved Cream Heart */}
+          <path
+            d="M35 45C35 45 23 37.5 23 30C23 26.2 26 23.5 29.5 23.5C31.8 23.5 33.8 24.8 35 26.8C36.2 24.8 38.2 23.5 40.5 23.5C44 23.5 47 26.2 47 30C47 37.5 35 45 35 45Z"
+            fill="#f7eed2"
+            stroke="#7a151b"
+            strokeWidth="1.2"
+          />
+        </svg>
+      </div>
+    );
+  }
+
   return null;
 }
 
@@ -1010,13 +1202,20 @@ export function PhotoStripCanvas({
     frame.decorType === 'digicam' ||
     frame.decorType === 'autumn-scrapbook';
 
+  const isAutumnCollage = frame.interactiveType === 'autumn-collage';
+  const autumnTheme = AUTUMN_COLLAGE_THEMES[frameMeta?.collageMood] || AUTUMN_COLLAGE_THEMES.autumn;
+
   const stripBody = (
     <div
       className={`relative z-10 flex flex-col gap-3 ${
         frame.hasInnerPlate
           ? 'bg-white/95 p-3 rounded-lg border border-zinc-900/15'
           : ''
-      } ${frame.decorType === 'autumn-scrapbook' ? 'pt-6 px-1.5' : ''}`}
+      } ${frame.decorType === 'autumn-scrapbook' ? 'pt-6 px-1.5' : ''} ${
+        isAutumnCollage
+          ? 'frame-pattern-tweed-mat pt-8 px-3.5 pb-4 mx-2.5 mt-4 mb-16 shadow-md'
+          : ''
+      }`}
     >
       {/* Header Title or Interactive Frame Top Chrome */}
       {frame.interactiveType ? (
@@ -1093,16 +1292,92 @@ export function PhotoStripCanvas({
       style={
         isOverlayExport
           ? { background: 'transparent', borderColor: 'transparent', boxShadow: 'none' }
-          : undefined
+          : isAutumnCollage
+            ? { backgroundColor: autumnTheme.bottomBg }
+            : undefined
       }
       className={`relative select-none border-2 ${
         frame.interactiveType === 'retro-os' ? 'rounded-sm' : 'rounded-xl'
       } transition-colors duration-200 overflow-hidden ${layout.stripWidthClass} ${
         isOverlayExport ? '' : `shadow-md ${resolvedTheme.containerClass} ${resolvedTheme.patternClass}`
       } ${
-        frame.isFilmStrip ? 'px-6 py-4' : frame.decorType === 'cozy-cafe' ? 'pl-6 pr-4 py-4' : 'p-4'
+        frame.isFilmStrip
+          ? 'px-6 py-4'
+          : frame.decorType === 'cozy-cafe'
+            ? 'pl-6 pr-4 py-4'
+            : isAutumnCollage
+              ? 'p-3'
+              : 'p-4'
       }`}
     >
+      {/* Autumn Collage Split Tartan Top + Starry Espresso Bottom + Peeking Postcard & Book Page */}
+      {isAutumnCollage && !isOverlayExport && (
+        <>
+          {/* Top 60% Tartan Plaid Backdrop */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[60%]"
+            style={{
+              backgroundColor: autumnTheme.tartanBase,
+              backgroundImage: `
+                repeating-linear-gradient(90deg, ${autumnTheme.tartanStripeA} 0px, ${autumnTheme.tartanStripeA} 10px, transparent 10px, transparent 22px, ${autumnTheme.tartanStripeB} 22px, ${autumnTheme.tartanStripeB} 26px, transparent 26px, transparent 42px),
+                repeating-linear-gradient(0deg, ${autumnTheme.tartanStripeA} 0px, ${autumnTheme.tartanStripeA} 10px, transparent 10px, transparent 22px, ${autumnTheme.tartanCream} 22px, ${autumnTheme.tartanCream} 25px, transparent 25px, transparent 42px)
+              `,
+            }}
+          />
+
+          {/* Bottom 40% Hand-Drawn Doodle Stars on Espresso Brown */}
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[40%] w-full opacity-80"
+            viewBox="0 0 320 260"
+            preserveAspectRatio="none"
+            fill="none"
+          >
+            {[
+              [22, 48, 0.9, -12], [295, 38, 0.85, 14], [18, 128, 0.95, 8], [298, 122, 0.9, -18],
+              [34, 186, 1.0, 12], [92, 198, 0.85, -10], [164, 210, 0.95, 16], [234, 196, 0.85, -15],
+              [290, 182, 0.95, 10], [56, 236, 0.9, -8], [130, 244, 0.85, 14], [204, 238, 0.95, -12],
+              [274, 240, 0.9, 18], [14, 224, 0.8, 6],
+            ].map(([cx, cy, sc, rot], idx) => (
+              <g key={idx} transform={`translate(${cx}, ${cy}) rotate(${rot}) scale(${sc})`}>
+                <path
+                  d="M0 -8L2.2 -2.2L8.5 -2.2L3.4 1.6L5.4 7.8L0 4L-5.4 7.8L-3.4 1.6L-8.5 -2.2L-2.2 -2.2Z"
+                  stroke={autumnTheme.starColor}
+                  strokeWidth="1.25"
+                  strokeLinejoin="round"
+                />
+              </g>
+            ))}
+          </svg>
+
+          {/* Top-Left Peeking Vintage Postcard Behind Tweed Mat */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[26px] left-1.5 w-11 h-44 bg-[#f2ead9] border border-[#c8bca4] shadow-xs flex flex-col items-center justify-between py-2 px-1 z-0"
+          >
+            <div className="w-6 h-8 border border-[#b94a3e]/75 flex items-center justify-center text-[5px] font-mono text-[#b94a3e]/80 text-center leading-tight">
+              POST
+              <br />
+              STAMP
+            </div>
+            <span className="font-mono text-[8.5px] font-bold tracking-[0.22em] text-[#b94a3e] [writing-mode:vertical-rl] rotate-180">
+              POST CARD
+            </span>
+          </div>
+
+          {/* Right Peeking Vintage Book-Page Column */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[32%] right-2 bottom-[14%] w-7 bg-[#f2ead8] border-l border-[#cbbca3] px-1 py-2 overflow-hidden z-10 shadow-xs"
+          >
+            <p className="font-serif text-[4.5px] leading-[1.35] text-[#4c3e30]/80 select-none">
+              May be they are simply great enough to receive the quiet warmth of afternoon sun. Every page remembers a gentle laugh, a favorite place, and two hands held close through autumn wind.
+            </p>
+          </div>
+        </>
+      )}
+
       {/* Film 35mm Sprocket Holes */}
       {frame.isFilmStrip && !isOverlayExport && (
         <>

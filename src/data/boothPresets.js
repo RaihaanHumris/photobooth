@@ -161,6 +161,21 @@ export const FRAME_THEMES = [
     isDark: false,
   },
   {
+    id: 'special-autumn-collage',
+    name: 'Autumn Collage',
+    category: 'Spesial',
+    swatch: 'linear-gradient(180deg, #6d5a43 0%, #6d5a43 58%, #3b2515 58%, #3b2515 100%)',
+    containerClass: 'bg-[#3b2515] border-[#26160c] text-[#f5ebe0]',
+    slotBgClass: 'bg-[#2a1a11] border-[#4a2e1b]',
+    subTextClass: 'text-[#e6dccd]',
+    fontStyle: 'serif',
+    patternClass: '',
+    interactiveType: 'autumn-collage',
+    decorType: 'autumn-collage',
+    recommendedLayoutId: 'strip-1x3',
+    isDark: true,
+  },
+  {
     id: 'special-mocha-film',
     name: 'Mocha Film 35mm',
     category: 'Spesial',
@@ -1079,6 +1094,11 @@ export const DEFAULT_FRAME_META = {
   lyricArtist: 'Special Edition',
   lyricVolume: 'Vol. 7 No. 18',
   lyricPaperTheme: 'cream', // 'cream' | 'white' | 'sepia'
+
+  // Spesial: Autumn Collage Scrapbook
+  collageQuote: "She's from heaven",
+  collageTicket: 'Ticket To Anywhere',
+  collageMood: 'autumn', // 'autumn' | 'matcha' | 'berry'
 };
 
 export const DOODLE_COLORS = [

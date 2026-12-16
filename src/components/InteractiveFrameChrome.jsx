@@ -21,6 +21,7 @@ import {
   HOLO_THEMES,
   COUPLE_BOW_THEMES,
   LYRIC_PAPER_THEMES,
+  AUTUMN_COLLAGE_THEMES,
 } from '../data/interactiveFrameThemes';
 
 function VintageAsterisk({ className = 'w-4 h-4' }) {
@@ -1267,6 +1268,57 @@ export function InteractiveFrameControls({
                   }`}
                 >
                   {item.label.split(' ')[0]}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {type === 'autumn-collage' && (
+        <div className="flex flex-col gap-2">
+          {selectedLayout && selectedLayout.id !== 'strip-1x3' && onSelectRecommendedLayout && (
+            <button
+              type="button"
+              onClick={() => onSelectRecommendedLayout('strip-1x3')}
+              className="w-full py-1.5 px-2.5 rounded-lg bg-[#ffe169] border border-zinc-900 text-[11px] font-semibold text-zinc-900 hover:brightness-95 transition-all"
+            >
+              Pakai Strip Klasik 3 (Persis Referensi Kolase)
+            </button>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="text"
+              maxLength={28}
+              value={meta.collageQuote}
+              onChange={(e) => onUpdateMeta({ collageQuote: e.target.value })}
+              placeholder="Teks potongan koran"
+              className="px-2.5 py-1.5 text-xs font-serif italic bg-white border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+            />
+            <input
+              type="text"
+              maxLength={22}
+              value={meta.collageTicket}
+              onChange={(e) => onUpdateMeta({ collageTicket: e.target.value })}
+              placeholder="Teks tiket vintage"
+              className="px-2.5 py-1.5 text-xs bg-white border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+            />
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-medium text-zinc-600">Nuansa Tartan</span>
+            <div className="flex items-center gap-1">
+              {Object.entries(AUTUMN_COLLAGE_THEMES).map(([key, item]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => onUpdateMeta({ collageMood: key })}
+                  className={`px-2.5 py-1 rounded-md text-[10px] font-semibold border ${
+                    meta.collageMood === key
+                      ? 'bg-zinc-900 text-white border-zinc-900'
+                      : 'bg-white text-zinc-700 border-zinc-200'
+                  }`}
+                >
+                  {item.label}
                 </button>
               ))}
             </div>

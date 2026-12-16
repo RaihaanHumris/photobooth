@@ -214,12 +214,54 @@ export const LYRIC_PAPER_THEMES = {
   },
 };
 
+export const AUTUMN_COLLAGE_THEMES = {
+  autumn: {
+    label: 'Autumn',
+    bottomBg: '#3b2515',
+    border: 'border-[#26160c]',
+    tartanBase: '#6c5a44',
+    tartanStripeA: 'rgba(42, 26, 16, 0.44)',
+    tartanStripeB: 'rgba(153, 59, 43, 0.34)',
+    tartanCream: 'rgba(236, 224, 202, 0.28)',
+    starColor: '#f5e8c8',
+  },
+  matcha: {
+    label: 'Matcha',
+    bottomBg: '#233126',
+    border: 'border-[#162018]',
+    tartanBase: '#5b6c55',
+    tartanStripeA: 'rgba(24, 38, 28, 0.44)',
+    tartanStripeB: 'rgba(180, 146, 94, 0.32)',
+    tartanCream: 'rgba(240, 236, 220, 0.28)',
+    starColor: '#e9f0d8',
+  },
+  berry: {
+    label: 'Berry',
+    bottomBg: '#3d1924',
+    border: 'border-[#260e16]',
+    tartanBase: '#6e454d',
+    tartanStripeA: 'rgba(45, 16, 26, 0.46)',
+    tartanStripeB: 'rgba(185, 56, 84, 0.36)',
+    tartanCream: 'rgba(248, 232, 236, 0.28)',
+    starColor: '#fce7f3',
+  },
+};
+
 export function getInteractiveContainerClasses(frame, meta) {
   if (!frame?.interactiveType) {
     return {
       containerClass: frame.containerClass,
       patternClass: frame.patternClass,
       isDark: frame.isDark,
+    };
+  }
+
+  if (frame.interactiveType === 'autumn-collage') {
+    const t = AUTUMN_COLLAGE_THEMES[meta.collageMood] || AUTUMN_COLLAGE_THEMES.autumn;
+    return {
+      containerClass: `${t.border} text-[#f5ebe0]`,
+      patternClass: '',
+      isDark: true,
     };
   }
 
